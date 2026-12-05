@@ -1,5 +1,6 @@
-const express = require('express');
-const { generateDraft, summarizeText } = require('../services/geminiService');
+import express from 'express';
+import { generateDraft, summarizeText } from '../services/geminiService.js';
+
 const router = express.Router();
 
 router.post('/draft', async (req, res) => {
@@ -22,4 +23,4 @@ router.post('/summarize', async (req, res) => {
   }
 });
 
-module.exports = router;
+export default router;

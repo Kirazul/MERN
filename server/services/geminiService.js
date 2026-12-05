@@ -1,8 +1,8 @@
-const { GoogleGenerativeAI } = require('@google/generative-ai');
+import { GoogleGenerativeAI } from '@google/generative-ai';
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 
-async function generateDraft(topic) {
+export async function generateDraft(topic) {
   const model = genAI.getGenerativeModel({ model: 'gemini-pro' });
   const prompt = `Rédige un article de blog professionnel en français sur le sujet suivant : "${topic}". 
 L'article doit contenir :
@@ -17,11 +17,9 @@ Format: JSON avec { title, content }`;
   return JSON.parse(text);
 }
 
-async function summarizeText(text) {
+export async function summarizeText(text) {
   const model = genAI.getGenerativeModel({ model: 'gemini-pro' });
   const prompt = `Résume le texte suivant en 3-4 phrases clés en français : "${text}"`;
   const result = await model.generateContent(prompt);
   return result.response.text();
 }
-
-module.exports = { generateDraft, summarizeText };
