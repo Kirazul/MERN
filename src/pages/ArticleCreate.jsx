@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
+import axios from 'axios';
 
 export default function ArticleCreate() {
   const [titre, setTitre] = useState('');
   const [categorie, setCategorie] = useState('Architecture');
   const [contenu, setContenu] = useState('');
+  const [topic, setTopic] = useState('');
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
@@ -17,10 +19,26 @@ export default function ArticleCreate() {
     navigate('/articles');
   };
 
+  const handleGenerate = async () => {
+    if (!topic.trim()) return alert('Veuillez saisir un sujet');
+    try {
+      const { data } = await axios.post('http://localhost:5000/api/ai/draft', { topic });
+      setTitre(data.title);
+      setContenu(data.content);
+    } catch (err) {
+      alert(err.response?.data?.message || 'Erreur génération IA');
+    }
+  };
+
   // ... (Rendu JSX du formulaire controle)
   return (
     <div>
       <h2>Publier un Nouvel Article</h2>
+      <div>
+        <label>Générer avec IA</label>
+        <input type="text" placeholder="Ex: React Hooks" value={topic} onChange={(e) => setTopic(e.target.value)} />
+        <button type="button" onClick={handleGenerate}>Générer Brouillon</button>
+      </div>
       <form onSubmit={handleSubmit}>
         <div>
           <label>Titre</label>

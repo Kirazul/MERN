@@ -1,11 +1,18 @@
 import express from 'express';
 import cors from 'cors';
+import authRoutes from './routes/authRoutes.js';
+import { protect } from './middleware/authMiddleware.js';
+import aiRoutes from './routes/aiRoutes.js';
+import dotenv from 'dotenv';
+
+dotenv.config();
 
 const app = express();
 const PORT = 5000;
 
 // 1. Autoriser les requetes cross-origin depuis le client React Vite (:5173)
-app.use(cors({ origin: ['http://localhost:5173', 'http://127.0.0.1:5173'] }));
+const allowedOrigins = process.env.CORS_ORIGINS?.split(',') || ['http://localhost:5173', 'http://127.0.0.1:5173'];
+app.use(cors({ origin: allowedOrigins }));
 
 // 2. Parser automatiquement le corps JSON des requetes POST
 app.use(express.json());
@@ -42,6 +49,17 @@ let articles = [
   }
 ];
 
+// Routes Auth
+app.use('/api/auth', authRoutes);
+
+// Routes AI
+app.use('/api/ai', aiRoutes);
+
+// Health check
+app.get('/api/health', (req, res) => {
+  res.json({ status: 'OK', timestamp: new Date().toISOString() });
+});
+
 // GET /api/articles : Retourne la liste complete
 app.get('/api/articles', (req, res) => {
   res.status(200).json(articles);
@@ -57,8 +75,8 @@ app.get('/api/articles/:id', (req, res) => {
   res.status(200).json(article);
 });
 
-// POST /api/articles : Ajoute un nouvel article
-app.post('/api/articles', (req, res) => {
+// POST /api/articles : Ajoute un nouvel article (protegee par JWT)
+app.post('/api/articles', protect, (req, res) => {
   const { titre, categorie, contenu, auteur } = req.body;
   if (!titre || !contenu) {
     return res.status(400).json({ message: 'Le titre et le contenu sont obligatoires.' });

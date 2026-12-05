@@ -1,6 +1,6 @@
-# 🚀 Application SPA MERN - React Router & Axios
+# 🚀 Application SPA MERN - Portail Complet avec Auth JWT, Redux Toolkit et IA Gemini
 
-> **TP Séance 7** : Navigation Multi-Pages avec React Router v6 & Communication Front-Back (Axios / CORS)  
+> **TP Séances 7, 8 et 9** : Navigation React Router + Authentification JWT + Gestion d'état Redux Toolkit + Intelligence Artificielle Gemini  
 > École Polytechnique de Sousse - 2026-2027  
 > Dr. Abdelweheb GUEDDES
 
@@ -9,7 +9,11 @@
 Application **Single-Page Application (SPA)** complète avec :
 - ✅ Navigation multi-pages sans rechargement (React Router v6)
 - ✅ Communication temps réel avec serveur REST Express
-- ✅ Gestion d'état asynchrone (loading, error, data)
+- ✅ Authentification sécurisée JWT (JSON Web Token)
+- ✅ Gestion d'état globale avec Redux Toolkit
+- ✅ Routes protégées avec middleware backend
+- ✅ Génération de contenu par IA (Google Gemini)
+- ✅ Résumés automatiques d'articles
 - ✅ Architecture 3-Tiers (Présentation → Métier → Données)
 
 ---
@@ -19,15 +23,32 @@ Application **Single-Page Application (SPA)** complète avec :
 ### 🔹 Navigation SPA
 - **Page d'accueil** (`/`) : Présentation du portail MERN
 - **Liste d'articles** (`/articles`) : Catalogue chargé depuis l'API Express
-- **Détail d'article** (`/articles/:id`) : Affichage d'un article spécifique
-- **Création d'article** (`/nouveau`) : Formulaire de publication
+- **Détail d'article** (`/articles/:id`) : Affichage d'un article + résumé IA
+- **Création d'article** (`/nouveau`) : Formulaire de publication avec génération IA
+- **Connexion** (`/login`) : Authentification utilisateur
 - **Page 404** : Gestion des routes inexistantes
+
+### 🔹 Authentification & Sécurité
+- **Login JWT** : Génération de token signé côté serveur
+- **Redux Toolkit** : Stockage du token et utilisateur dans le store global
+- **Routes protégées** : Composant `<ProtectedRoute>` avec redirection
+- **Middleware Express** : Vérification du token JWT sur routes sensibles
+- **Persistence** : Token conservé dans `localStorage`
+- **Logout** : Déconnexion avec suppression du token
+
+### 🔹 Intelligence Artificielle (Gemini)
+- **Génération de brouillon** : Prompt structuré pour créer articles complets
+- **Résumé automatique** : Condensation en 3-4 phrases clés
+- **API RESTful** : Endpoints `/api/ai/draft` et `/api/ai/summarize`
 
 ### 🔹 Communication HTTP
 - **GET** `/api/articles` : Récupération de la liste complète
 - **GET** `/api/articles/:id` : Récupération d'un article spécifique
-- **POST** `/api/articles` : Création d'un nouvel article
-- **DELETE** `/api/articles/:id` : Suppression (prêt à implémenter)
+- **POST** `/api/articles` : Création d'un nouvel article (protégée)
+- **DELETE** `/api/articles/:id` : Suppression
+- **POST** `/api/auth/login` : Authentification
+- **POST** `/api/ai/draft` : Génération IA
+- **POST** `/api/ai/summarize` : Résumé IA
 
 ---
 
@@ -37,12 +58,18 @@ Application **Single-Page Application (SPA)** complète avec :
 - **React 18** : Bibliothèque UI
 - **Vite** : Build tool ultra-rapide
 - **React Router v6** : Navigation SPA
-- **Axios** : Client HTTP
+- **Redux Toolkit** : Gestion d'état avec `createSlice`
+- **React-Redux** : Hooks `useSelector` et `useDispatch`
+- **Axios** : Client HTTP avec intercepteurs
 
 ### Backend
 - **Node.js** : Runtime JavaScript
 - **Express** : Framework serveur REST
 - **CORS** : Gestion cross-origin
+- **JWT** : Authentification stateless
+- **bcryptjs** : Hachage des mots de passe
+- **dotenv** : Variables d'environnement
+- **Google Generative AI** : SDK Gemini
 
 ---
 
@@ -51,26 +78,41 @@ Application **Single-Page Application (SPA)** complète avec :
 ```
 mon-portail-router/
 ├── server/
-│   └── server.js                 # API Express + CORS (port 5000)
+│   ├── middleware/
+│   │   └── authMiddleware.js         # Middleware JWT protect
+│   ├── routes/
+│   │   ├── authRoutes.js             # POST /api/auth/login
+│   │   └── aiRoutes.js               # POST /api/ai/draft & /summarize
+│   ├── services/
+│   │   └── geminiService.js          # Génération et résumé IA
+│   └── server.js                     # API Express + CORS (port 5000)
 ├── src/
 │   ├── components/
-│   │   ├── Navbar.jsx            # Navigation avec NavLink
-│   │   └── Footer.jsx            # Pied de page
+│   │   ├── Navbar.jsx                # Navigation avec logout conditionnel
+│   │   ├── Footer.jsx                # Pied de page
+│   │   └── ProtectedRoute.jsx        # HOC de protection routes
 │   ├── layouts/
-│   │   └── RootLayout.jsx        # Layout persistant avec <Outlet />
+│   │   └── RootLayout.jsx            # Layout persistant avec <Outlet />
 │   ├── pages/
-│   │   ├── Accueil.jsx           # Page d'accueil
-│   │   ├── ArticleList.jsx       # Liste des articles (GET)
-│   │   ├── ArticleDetail.jsx     # Détail article (GET + useParams)
-│   │   ├── ArticleCreate.jsx     # Création article (POST + useNavigate)
-│   │   ├── APropos.jsx           # Page À propos
-│   │   └── NotFound.jsx          # Page 404
+│   │   ├── Accueil.jsx               # Page d'accueil
+│   │   ├── ArticleList.jsx           # Liste des articles (GET)
+│   │   ├── ArticleDetail.jsx         # Détail + résumé IA
+│   │   ├── ArticleCreate.jsx         # Création + génération IA
+│   │   ├── Login.jsx                 # Authentification JWT
+│   │   ├── APropos.jsx               # Page À propos
+│   │   └── NotFound.jsx              # Page 404
+│   ├── redux/
+│   │   ├── store.js                  # Configuration Redux store
+│   │   └── authSlice.js              # Slice auth (loginSuccess, logout)
 │   ├── services/
-│   │   └── api.js                # Instance Axios centralisée
-│   ├── App.jsx                   # Table de routage (<Routes>)
-│   ├── main.jsx                  # Point d'entrée (<BrowserRouter>)
-│   └── index.css                 # Styles globaux
-└── package.json                  # Dépendances du projet
+│   │   └── api.js                    # Instance Axios + intercepteur JWT
+│   ├── App.jsx                       # Table de routage (<Routes>)
+│   ├── main.jsx                      # Point d'entrée (<BrowserRouter> + <Provider>)
+│   └── index.css                     # Styles globaux
+├── .env                              # Variables d'environnement (GEMINI_API_KEY, JWT_SECRET)
+├── .gitignore                        # Exclusion node_modules et .env
+├── vercel.json                       # Configuration déploiement Vercel
+└── package.json                      # Dépendances du projet
 ```
 
 ---
@@ -88,7 +130,15 @@ cd mon-portail-router
 npm install
 ```
 
-### 3️⃣ Lancer les serveurs (2 terminaux)
+### 3️⃣ Configurer les variables d'environnement
+Créer un fichier `.env` à la racine :
+```env
+GEMINI_API_KEY=votre_cle_api_gemini
+JWT_SECRET=polytech_secret_key_2026
+CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
+```
+
+### 4️⃣ Lancer les serveurs (2 terminaux)
 
 **Terminal 1 - API Express (port 5000) :**
 ```bash
@@ -106,140 +156,45 @@ npm run dev
 
 ## 🎓 Travail Réalisé - Architecture Technique
 
-### **VOLET 1 : React Router v6 - Navigation SPA**
+### **TP7 : React Router v6 - Navigation SPA**
+- Configuration `<BrowserRouter>` dans `main.jsx`
+- Composant `<Navbar>` avec `<NavLink>` et style actif
+- Layout persistant `<RootLayout>` avec `<Outlet />`
+- Table de routage dans `App.jsx` avec routes imbriquées
+- Hooks `useParams()` et `useNavigate()` pour navigation dynamique
+- Instance Axios centralisée dans `services/api.js`
+- Chargement asynchrone avec triptyque loading/error/data
 
-#### ✅ Étape 1 : Activation du routeur (`src/main.jsx`)
-```jsx
-import { BrowserRouter } from 'react-router-dom';
+### **TP8 : Authentification JWT + Redux Toolkit**
+- **Backend** :
+  - Middleware `protect` dans `authMiddleware.js` (vérification JWT)
+  - Route `/api/auth/login` avec `bcrypt.compare()` et `jwt.sign()`
+  - Protection de `POST /api/articles` avec middleware `protect`
+- **Frontend** :
+  - Configuration Redux avec `configureStore` dans `redux/store.js`
+  - Slice `authSlice.js` avec actions `loginSuccess` et `logout`
+  - Enveloppement de `<App />` dans `<Provider store={store}>`
+  - Intercepteur Axios pour injection automatique du token
+  - Page `Login.jsx` avec `dispatch(loginSuccess(data))`
+  - Composant `<ProtectedRoute>` avec `useSelector` et `<Navigate>`
+  - Navbar conditionnelle (Connexion vs Déconnexion)
 
-ReactDOM.createRoot(document.getElementById('root')).render(
-  <React.StrictMode>
-    <BrowserRouter>
-      <App />
-    </BrowserRouter>
-  </React.StrictMode>
-);
-```
-**Rôle** : Active l'écoute de l'URL à la racine de l'application.
-
----
-
-#### ✅ Étape 2 : Liens sans rechargement (`src/components/Navbar.jsx`)
-```jsx
-import { NavLink } from 'react-router-dom';
-
-<NavLink to="/" end className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
-  Accueil
-</NavLink>
-<NavLink to="/articles" className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
-  Articles (API)
-</NavLink>
-```
-**Rôle** : Navigation instantanée + style actif automatique sur l'onglet courant.
-
----
-
-#### ✅ Étape 3 : Layout persistant + Table de routage
-
-**A) `src/layouts/RootLayout.jsx` - Gabarit avec `<Outlet />`**
-```jsx
-import { Outlet } from 'react-router-dom';
-
-<div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-  <Navbar />        {/* Toujours visible */}
-  <main>
-    <Outlet />      {/* Zone d'injection dynamique */}
-  </main>
-  <Footer />        {/* Toujours visible */}
-</div>
-```
-**Rôle** : `<Outlet />` injecte la page enfant active sans dupliquer Navbar/Footer.
-
-**B) `src/App.jsx` - Déclaration des routes**
-```jsx
-import { Routes, Route } from 'react-router-dom';
-
-<Routes>
-  <Route path="/" element={<RootLayout />}>
-    <Route index element={<Accueil />} />
-    <Route path="articles" element={<ArticleList />} />
-    <Route path="articles/:id" element={<ArticleDetail />} />
-    <Route path="nouveau" element={<ArticleCreate />} />
-    <Route path="*" element={<NotFound />} />
-  </Route>
-</Routes>
-```
-**Rôle** : Routes imbriquées pour partager le layout commun.
-
----
-
-### **VOLET 2 : Axios & CORS - Communication HTTP**
-
-#### ✅ Étape 1 : Instance Axios centralisée (`src/services/api.js`)
-```javascript
-import axios from 'axios';
-
-const api = axios.create({
-  baseURL: 'http://localhost:5000/api'
-});
-
-export default api;
-```
-**Rôle** : Évite de répéter l'URL de base dans chaque composant.
-
----
-
-#### ✅ Étape 2 : Chargement de la liste (`src/pages/ArticleList.jsx`)
-```jsx
-const [articles, setArticles] = useState([]);
-const [loading, setLoading] = useState(true);
-const [error, setError] = useState(null);
-
-useEffect(() => {
-  async function fetchArticles() {
-    try {
-      const res = await api.get('/articles');
-      setArticles(res.data);
-    } catch (err) {
-      setError('Impossible de contacter le serveur Express (port 5000).');
-    } finally {
-      setLoading(false);
-    }
-  }
-  fetchArticles();
-}, []);
-```
-**Rôle** : Triptyque asynchrone (loading → success/error) pour affichage conditionnel.
-
----
-
-#### ✅ Étape 3 : Détail d'article (`src/pages/ArticleDetail.jsx`)
-```jsx
-const { id } = useParams();  // Extrait :id de l'URL
-
-useEffect(() => {
-  async function fetchOne() {
-    const res = await api.get(`/articles/${id}`);
-    setArticle(res.data);
-  }
-  fetchOne();
-}, [id]);
-```
-**Rôle** : Charge un article spécifique via son ID dans l'URL.
-
----
-
-#### ✅ Étape 4 : Création d'article (`src/pages/ArticleCreate.jsx`)
-```jsx
-const navigate = useNavigate();
-
-const handleSubmit = async (e) => {
-  e.preventDefault();
-  await api.post('/articles', { titre, categorie, contenu });
-  navigate('/articles');  // Redirection automatique
-};
-```
-**Rôle** : Envoie POST puis redirige vers la liste mise à jour.
+### **TP9 : Intelligence Artificielle Gemini + Déploiement**
+- **Service IA** :
+  - `geminiService.js` avec `GoogleGenerativeAI`
+  - Fonction `generateDraft(topic)` : prompt structuré 3 sections
+  - Fonction `summarizeText(text)` : condensation en phrases clés
+- **Routes IA** :
+  - `POST /api/ai/draft` : génération de brouillon JSON
+  - `POST /api/ai/summarize` : résumé de texte
+- **Frontend IA** :
+  - `ArticleCreate.jsx` : bouton "Générer Brouillon" avec state `topic`
+  - `ArticleDetail.jsx` : bouton "Résumer avec IA" avec state `summary`
+- **Déploiement** :
+  - Fichier `vercel.json` pour serveur Express
+  - Variable `CORS_ORIGINS` pour multi-environnements
+  - Route `/api/health` pour health check
+  - `.gitignore` pour sécuriser `.env`
 
 ---
 
@@ -247,11 +202,13 @@ const handleSubmit = async (e) => {
 
 ### Ouvrir DevTools (F12 → Network)
 
-1. ✅ **Zéro rechargement HTML** : Aucune requête document lors des clics sur les onglets
+1. ✅ **Zéro rechargement HTML** : Aucune requête document lors des clics
 2. ✅ **Chargement GET Axios** : Statut 200 OK sur `/api/articles`
-3. ✅ **Paramètre dynamique :id** : URL `/articles/2` charge l'article #2
-4. ✅ **Création POST** : Statut 201 Created + redirection automatique
-5. ✅ **Route 404** : `/route-inconnue` affiche la page NotFound
+3. ✅ **Login JWT** : Statut 200 OK sur `/api/auth/login` avec token
+4. ✅ **Routes protégées** : Redirection `/login` si non authentifié
+5. ✅ **Génération IA** : Statut 200 OK sur `/api/ai/draft`
+6. ✅ **Résumé IA** : Statut 200 OK sur `/api/ai/summarize`
+7. ✅ **Logout Redux** : Token supprimé du localStorage
 
 ---
 
