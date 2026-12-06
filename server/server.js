@@ -1,18 +1,24 @@
+import 'dotenv/config'; // Ligne 1 : charge GEMINI_API_KEY et JWT_SECRET depuis .env
 import express from 'express';
 import cors from 'cors';
+import mongoose from 'mongoose';
 import authRoutes from './routes/authRoutes.js';
-import { protect } from './middleware/authMiddleware.js';
 import aiRoutes from './routes/aiRoutes.js';
-import dotenv from 'dotenv';
-
-dotenv.config();
+import { protect } from './middleware/authMiddleware.js';
 
 const app = express();
-const PORT = 5000;
+const PORT = process.env.PORT || 5000;
 
-// 1. Autoriser les requetes cross-origin depuis le client React Vite (:5173)
-const allowedOrigins = process.env.CORS_ORIGINS?.split(',') || ['http://localhost:5173', 'http://127.0.0.1:5173'];
-app.use(cors({ origin: allowedOrigins }));
+// 1. CORS dynamique : autorise localhost en dev + l'URL Vercel en production
+const allowedOrigins = (process.env.CORS_ORIGINS || 'http://localhost:5173')
+  .split(',').map((o) => o.trim());
+
+app.use(cors({
+  origin: (origin, cb) => {
+    if (!origin || allowedOrigins.includes(origin)) return cb(null, true);
+    cb(new Error('Origine bloquee par CORS_ORIGINS'));
+  }
+}));
 
 // 2. Parser automatiquement le corps JSON des requetes POST
 app.use(express.json());
@@ -49,15 +55,19 @@ let articles = [
   }
 ];
 
-// Routes Auth
+// Routes Auth & IA
 app.use('/api/auth', authRoutes);
-
-// Routes AI
 app.use('/api/ai', aiRoutes);
 
-// Health check
+// Sonde de disponibilite verifiee par Render a chaque deploiement
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'OK', timestamp: new Date().toISOString() });
+  res.status(200).json({
+    status: 'OK',
+    database: process.env.MONGO_URI
+      ? (mongoose.connection.readyState === 1 ? 'connected' : 'connecting')
+      : 'memory-demo',
+    uptimeSeconds: Math.floor(process.uptime())
+  });
 });
 
 // GET /api/articles : Retourne la liste complete
@@ -85,15 +95,15 @@ app.post('/api/articles', protect, (req, res) => {
     id: Date.now(),
     titre,
     categorie: categorie || 'Architecture',
-    auteur: auteur || 'Etudiant Polytechnique',
+    auteur: req.user?.name || auteur || 'Etudiant Polytechnique',
     contenu
   };
   articles = [nouvelArticle, ...articles];
   res.status(201).json(nouvelArticle);
 });
 
-// DELETE /api/articles/:id : Supprime un article
-app.delete('/api/articles/:id', (req, res) => {
+// DELETE /api/articles/:id : Supprime un article (protegee par JWT)
+app.delete('/api/articles/:id', protect, (req, res) => {
   const id = parseInt(req.params.id, 10);
   articles = articles.filter((a) => a.id !== id);
   res.status(200).json({ message: 'Article supprime avec succes.', id });

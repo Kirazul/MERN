@@ -1,25 +1,32 @@
 import { createSlice } from '@reduxjs/toolkit';
 
-const authSlice = createSlice({
+// 1. Lecture synchrone au demarrage : evite la perte de session lors d'un F5
+const savedUser = localStorage.getItem('user');
+
+const initialState = {
+  user: savedUser ? JSON.parse(savedUser) : null,
+  token: localStorage.getItem('token') || null
+};
+
+// 2. Creation du Slice Redux (exactement comme cartSlice en Seance 6)
+export const authSlice = createSlice({
   name: 'auth',
-  initialState: {
-    token: localStorage.getItem('token'),
-    user: JSON.parse(localStorage.getItem('user') || 'null'),
-  },
+  initialState,
   reducers: {
     loginSuccess: (state, action) => {
-      state.token = action.payload.token;
-      state.user = action.payload.user;
-      localStorage.setItem('token', action.payload.token);
-      localStorage.setItem('user', JSON.stringify(action.payload.user));
+      const { token, user } = action.payload;
+      state.token = token;
+      state.user = user;
+      localStorage.setItem('token', token);
+      localStorage.setItem('user', JSON.stringify(user));
     },
     logout: (state) => {
       state.token = null;
       state.user = null;
       localStorage.removeItem('token');
       localStorage.removeItem('user');
-    },
-  },
+    }
+  }
 });
 
 export const { loginSuccess, logout } = authSlice.actions;

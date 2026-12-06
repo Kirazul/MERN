@@ -4,7 +4,6 @@ import jwt from 'jsonwebtoken';
 import { JWT_SECRET } from '../middleware/authMiddleware.js';
 
 const router = express.Router();
-
 const users = [{ id: 'u1', name: 'Etudiant Polytech', email: 'etudiant@polytecsousse.tn',
   passwordHash: bcrypt.hashSync('mern2026', 10), role: 'author' }];
 

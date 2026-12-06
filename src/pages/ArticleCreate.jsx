@@ -1,63 +1,93 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
-import axios from 'axios';
 
 export default function ArticleCreate() {
   const [titre, setTitre] = useState('');
   const [categorie, setCategorie] = useState('Architecture');
   const [contenu, setContenu] = useState('');
-  const [topic, setTopic] = useState('');
+  const [loadingAI, setLoadingAI] = useState(false);
+  const [erreur, setErreur] = useState('');
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault(); // Empeche le rechargement HTML du formulaire
-    if (!titre.trim() || !contenu.trim()) return;
-    // 1. Envoie le nouvel article au serveur Express via POST
-    await api.post('/articles', { titre, categorie, contenu });
-    // 2. Redirige instantanement vers la liste (qui rechargera les articles via GET)
-    navigate('/articles');
-  };
-
-  const handleGenerate = async () => {
-    if (!topic.trim()) return alert('Veuillez saisir un sujet');
+    if (!titre.trim() || !contenu.trim()) {
+      return setErreur('Le titre et le contenu sont obligatoires.');
+    }
     try {
-      const { data } = await axios.post('http://localhost:5000/api/ai/draft', { topic });
-      setTitre(data.title);
-      setContenu(data.content);
+      setErreur('');
+      // 1. Envoie le nouvel article au serveur Express via POST
+      await api.post('/articles', { titre, categorie, contenu });
+      // 2. Redirige instantanement vers la liste (qui rechargera les articles via GET)
+      navigate('/articles');
     } catch (err) {
-      alert(err.response?.data?.message || 'Erreur génération IA');
+      setErreur(err.response?.data?.message || 'Erreur lors de la publication.');
     }
   };
 
-  // ... (Rendu JSX du formulaire controle)
+  const handleGenererIA = async () => {
+    if (!titre.trim()) return setErreur('Saisissez d abord un titre.');
+    try {
+      setErreur('');
+      setLoadingAI(true);
+      // L'intercepteur Axios (Seance 8) lit store.getState().auth.token automatiquement !
+      const res = await api.post('/ai/draft', { titre });
+      setContenu(res.data.brouillon);
+    } catch (err) {
+      setErreur(err.response?.data?.message || 'Erreur assistant Gemini.');
+    } finally {
+      setLoadingAI(false);
+    }
+  };
+
   return (
-    <div>
-      <h2>Publier un Nouvel Article</h2>
-      <div>
-        <label>Générer avec IA</label>
-        <input type="text" placeholder="Ex: React Hooks" value={topic} onChange={(e) => setTopic(e.target.value)} />
-        <button type="button" onClick={handleGenerate}>Générer Brouillon</button>
-      </div>
-      <form onSubmit={handleSubmit}>
+    <div style={{ maxWidth: '680px', margin: '0 auto', background: 'white', padding: '24px', borderRadius: '12px', border: '1px solid #e2e8f0' }}>
+      <h2 style={{ marginBottom: '16px' }}>Publier un Nouvel Article (Assistant Gemini + JWT)</h2>
+      {erreur && <p style={{ color: '#dc2626', marginBottom: '12px' }}>{erreur}</p>}
+      <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
         <div>
-          <label>Titre</label>
-          <input type="text" value={titre} onChange={(e) => setTitre(e.target.value)} />
+          <label style={{ display: 'block', marginBottom: '6px', fontWeight: '600' }}>Titre</label>
+          <input
+            type="text"
+            value={titre}
+            onChange={(e) => setTitre(e.target.value)}
+            style={{ width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
+          />
+        </div>
+        <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-end' }}>
+          <div style={{ flex: 1 }}>
+            <label style={{ display: 'block', marginBottom: '6px', fontWeight: '600' }}>Categorie</label>
+            <select
+              value={categorie}
+              onChange={(e) => setCategorie(e.target.value)}
+              style={{ width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
+            >
+              <option value="Architecture">Architecture</option>
+              <option value="Front-End">Front-End</option>
+              <option value="Back-End">Back-End</option>
+              <option value="Cybersecurite">Cybersecurite</option>
+            </select>
+          </div>
+          <button
+            type="button"
+            onClick={handleGenererIA}
+            disabled={loadingAI}
+            style={{ padding: '10px 16px', borderRadius: '8px', border: 'none', backgroundColor: '#7c3aed', color: 'white', fontWeight: '600', cursor: 'pointer' }}
+          >
+            {loadingAI ? 'Generation Gemini...' : 'Generer brouillon (Gemini)'}
+          </button>
         </div>
         <div>
-          <label>Categorie</label>
-          <select value={categorie} onChange={(e) => setCategorie(e.target.value)}>
-            <option value="Architecture">Architecture</option>
-            <option value="Front-End">Front-End</option>
-            <option value="Back-End">Back-End</option>
-            <option value="Cybersecurite">Cybersecurite</option>
-          </select>
+          <label style={{ display: 'block', marginBottom: '6px', fontWeight: '600' }}>Contenu</label>
+          <textarea
+            rows="6"
+            value={contenu}
+            onChange={(e) => setContenu(e.target.value)}
+            style={{ width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
+          />
         </div>
-        <div>
-          <label>Contenu</label>
-          <textarea rows="4" value={contenu} onChange={(e) => setContenu(e.target.value)} />
-        </div>
-        <button type="submit" className="btn-primary">Enregistrer sur Express</button>
+        <button type="submit" className="btn-primary">Publier l article</button>
       </form>
     </div>
   );
