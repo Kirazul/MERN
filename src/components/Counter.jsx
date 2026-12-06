@@ -80,39 +80,22 @@ export default function Counter() {
   };
 
   // DÉFI 3 : Contrôle du Compteur au Clavier
+  // On réutilise handleIncrement / handleDecrement (mêmes limites, même historique).
+  // Pas d'effet de bord dans un "updater" setCount(prev => ...) : en StrictMode React
+  // appelle ces fonctions 2 fois en dev, ce qui doublerait l'historique et les alertes.
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (e.key === 'ArrowUp') {
-        setCount((prev) => {
-          if (prev + step > 50) {
-            alert('Seuil maximal de 50 atteint !');
-            return prev;
-          }
-          setMessage('Ajout de ' + step);
-          setTotalClics((current) => current + 1);
-          setHistorique((hist) => [...hist, '+' + step]);
-          return prev + step;
-        });
-      } else if (e.key === 'ArrowDown') {
-        setCount((prev) => {
-          if (prev - step < -50) {
-            alert('Seuil minimal de -50 atteint !');
-            return prev;
-          }
-          setMessage('Retrait de ' + step);
-          setTotalClics((current) => current + 1);
-          setHistorique((hist) => [...hist, '-' + step]);
-          return prev - step;
-        });
-      }
+      if (e.key === 'ArrowUp') handleIncrement();
+      else if (e.key === 'ArrowDown') handleDecrement();
     };
 
     window.addEventListener('keydown', handleKeyDown);
 
+    // Nettoyage : on retire l'ancien écouteur avant d'en poser un nouveau
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [step]);
+  }, [count, step, historique, totalClics]);
 
   return (
     <div className="counter-card">
