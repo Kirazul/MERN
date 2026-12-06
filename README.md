@@ -1,182 +1,103 @@
-# MERN — Séance 6 : État Global (useContext & Redux Toolkit)
+# TechStore — État global en React
 
-**TechStore** - Application de démonstration pour la gestion d'état global en React
+Boutique de démonstration comparant deux solutions de gestion d'état global : **Context API** (`useContext`) pour le thème et **Redux Toolkit** pour le panier.
 
-## 📋 Description
+| | |
+|---|---|
+| **Module** | MERN Stack — TP 6 |
+| **Auteur** | Mohamed Aziz Mansour |
+| **Établissement** | École Polytechnique de Sousse, 2026-2027 |
 
-Ce projet illustre la gestion d'état global en React avec deux approches complémentaires :
-- **useContext** : Pour les préférences légères (thème clair/sombre) avec persistance localStorage
-- **Redux Toolkit (RTK)** : Pour l'état métier transactionnel (panier d'achats)
+---
 
-## 🎯 Objectifs Pédagogiques
+## Problème traité : le *prop drilling*
 
-- Résoudre le problème du **Prop Drilling**
-- Maîtriser l'API native **useContext** pour les préférences globales
-- Implémenter un flux unidirectionnel avec **Redux Toolkit**
-- Comprendre les sélecteurs chirurgicaux avec **useSelector**
-- Gérer l'immutabilité avec **Immer**
+Sans état global, une donnée utilisée par un composant profond (le nombre d'articles dans la `Navbar`) doit être transmise par props à travers des composants qui ne s'en servent pas. Context et Redux permettent à chaque composant de lire directement la donnée dont il a besoin.
 
-## 🛠️ Technologies
+## Fonctionnalités
 
-- React 19.3.1
-- Vite 8.3.4
-- Redux Toolkit 2.14.0
-- React-Redux 9.3.1
+- Catalogue de 4 produits, ajout au panier.
+- Panier : quantité +/-, suppression automatique à 0, bouton « Vider ».
+- Totaux recalculés automatiquement (nombre d'articles, montant en DT).
+- Badge du panier dans la barre de navigation.
+- Thème clair / sombre, conservé après rechargement (`localStorage`).
 
-## 📦 Installation
+## Stack technique
+
+React 19 · Vite 8 · Redux Toolkit 2 · React-Redux 9
+
+## Structure
+
+```
+src/
+├── main.jsx                  <Provider store> puis <ThemeProvider> autour de <App />
+├── App.jsx                   Applique la classe light / dark
+├── context/
+│   └── ThemeContext.jsx      createContext, ThemeProvider, hook useTheme()
+├── redux/
+│   ├── store.js              configureStore({ reducer: { cart } })
+│   └── cartSlice.js          createSlice : addItem, removeItem, clearCart
+├── components/
+│   ├── Navbar.jsx            Lit le thème (Context) et totalCount (Redux)
+│   ├── ProductList.jsx       dispatch(addItem(product))
+│   └── Cart.jsx              Lit le panier, dispatch des actions
+└── data/products.js
+```
+
+## Lancement
 
 ```bash
 npm install
+npm run dev        # http://localhost:5173
 ```
 
-## 🚀 Lancer le projet
+## Flux de données
 
-```bash
-npm run dev
-```
-
-Puis ouvrir http://localhost:5173
-
-## 📂 Architecture du Projet
+**Thème (Context)**
 
 ```
-mon-app-state/
-├── src/
-│   ├── components/
-│   │   ├── Cart.jsx           # Composant panier Redux
-│   │   ├── Navbar.jsx          # Barre de navigation avec badge
-│   │   └── ProductList.jsx     # Catalogue de produits
-│   ├── context/
-│   │   └── ThemeContext.jsx    # Contexte de thème avec localStorage
-│   ├── data/
-│   │   └── products.js         # Données des produits
-│   ├── redux/
-│   │   ├── cartSlice.js        # Slice Redux pour le panier
-│   │   └── store.js            # Store Redux configuré
-│   ├── App.jsx                 # Composant principal
-│   ├── main.jsx                # Point d'entrée avec Providers
-│   └── index.css               # Styles globaux
-├── package.json
-└── README.md
+ThemeProvider (useState + localStorage)
+   └─ value = { theme, toggleTheme }
+        ├─ App     : useContext → classe CSS
+        └─ Navbar  : useContext → bouton de bascule
 ```
 
-## 🎨 Fonctionnalités Implémentées
+**Panier (Redux, flux unidirectionnel)**
 
-### 1. Gestion du Thème (useContext)
-- **Thème clair/sombre** basculable via bouton
-- **Persistance** dans localStorage
-- **Hook personnalisé** `useTheme()` pour faciliter l'utilisation
-- **0 prop drilling** : composants accèdent directement au contexte
-
-### 2. Panier d'Achats (Redux Toolkit)
-- **Actions** :
-  - `addItem` : Ajouter un produit ou incrémenter sa quantité
-  - `removeItem` : Décrémenter la quantité ou retirer l'article
-  - `clearCart` : Vider le panier
-- **State** :
-  - `items` : Tableau des produits avec quantités
-  - `totalCount` : Nombre total d'articles
-  - `totalPrice` : Montant total en DT
-- **Recalcul automatique** des totaux via Immer
-- **Sélecteurs chirurgicaux** : seuls les composants abonnés se re-rendent
-
-### 3. Interface Utilisateur
-- **Catalogue** de 4 produits TechStore
-- **Badge réactif** dans la navbar montrant le nombre d'articles
-- **Panier détaillé** avec contrôles +/- pour chaque article
-- **Responsive design** adapté mobile/desktop
-
-## 🔄 Flux de Données
-
-### useContext (Thème)
 ```
-ThemeContext.jsx (Provider)
-    ↓ value={{ theme, toggleTheme }}
-Navbar.jsx (useTheme())
-    ↓ onClick={toggleTheme}
-localStorage.setItem('app_theme', theme)
+Clic « + Ajouter »  →  dispatch(addItem(produit))  →  reducer cartSlice
+      ↑                                                     ↓
+ re-rendu ciblé   ←   useSelector(state => state.cart…)  ←  nouveau state dans le store
 ```
 
-### Redux Toolkit (Panier)
-```
-ProductList.jsx
-    ↓ dispatch(addItem(product))
-cartSlice.js (reducer + Immer)
-    ↓ state.items.push(...)
-store.js (Store central)
-    ↓ state.cart.totalCount
-Navbar.jsx (useSelector)
-    ↓ Re-rendu ciblé uniquement
-```
+## Points clés
 
-## 🧪 Test de l'Application
+**Context API** — `createContext` crée le canal, le *Provider* diffuse une `value`, `useContext` la lit. Adapté aux données qui changent rarement (thème, langue, utilisateur connecté). Tout consommateur se re-rend quand la `value` change.
 
-1. **Ajouter des produits** : Cliquez sur "+ Ajouter" dans le catalogue
-2. **Vérifier le badge** : Le compteur dans la navbar s'incrémente
-3. **Modifier les quantités** : Utilisez +/- dans le panier
-4. **Basculer le thème** : Cliquez sur "Mode Sombre"/"Mode Clair"
-5. **Recharger la page** (F5) : Le thème persiste grâce à localStorage
+**Redux Toolkit**
 
-## 📊 Exemple de Test
+| Notion | Rôle dans le projet |
+|---|---|
+| Store | Source unique de vérité : `{ cart: { items, totalCount, totalPrice } }` |
+| Slice | État initial + reducers + actions générées (`cartSlice`) |
+| Action | Objet `{ type: 'cart/addItem', payload: produit }` |
+| Reducer | Fonction pure : (état, action) → nouvel état |
+| `useSelector` | Abonnement à une partie précise du store |
+| `useDispatch` | Envoi d'une action |
 
-**Scénario** : 
-- Ajouter 1 Écran UltraWide (850 DT)
-- Ajouter 2 Claviers Mécaniques (180 DT)
+**Immer** — dans un reducer RTK, on peut écrire `existing.quantity += 1` : Immer travaille sur un brouillon et produit un nouvel objet immuable. Hors d'un reducer, muter l'état reste interdit.
 
-**Résultat attendu** :
-- Badge : `3`
-- Total : `1210 DT`
-- 2 lignes dans le panier
+**Sélecteurs ciblés** — la `Navbar` lit uniquement `state.cart.totalCount` ; elle ne se re-rend que si ce nombre change.
 
-## 🔍 Inspection Redux DevTools
+| Critère | Context | Redux Toolkit |
+|---|---|---|
+| Dépendance | Aucune (natif React) | `@reduxjs/toolkit`, `react-redux` |
+| Re-rendus | Tous les consommateurs | Seulement les sélecteurs concernés |
+| Outils | — | Redux DevTools (historique, *time travel*) |
+| Usage typique | Thème, langue, session | Panier, données métier, logique complexe |
 
-L'extension Redux DevTools permet de :
-- Visualiser l'état complet du store
-- Tracer chaque action dispatchée
-- Voir les diffs d'état produits par Immer
-- Voyager dans le temps (time-travel debugging)
+## Scénario de test
 
-## 📚 Concepts Clés
-
-### Prop Drilling vs État Global
-- **Prop Drilling** (❌) : Passer des props à travers des composants intermédiaires qui ne les utilisent pas
-- **État Global** (✅) : Accès direct via Context ou Redux sans traverser l'arbre
-
-### useContext vs Redux Toolkit
-| Critère | useContext | Redux Toolkit |
-|---------|-----------|---------------|
-| Configuration | Zéro dépendance | @reduxjs/toolkit + Provider |
-| Re-rendu | Tous les abonnés | Sélecteurs chirurgicaux |
-| Usage optimal | Thème, langue, auth | Panier, listes, calculs |
-| Poids bundle | 0 Ko | ~11 Ko |
-
-### Immer & Immutabilité
-Redux Toolkit utilise **Immer** en interne :
-```javascript
-// ✅ Syntaxe naturelle (Immer intercepte)
-existing.quantity += 1;
-
-// 🔄 Produit en réalité (immuable)
-return { ...state, items: [...state.items, { ...existing, quantity: existing.quantity + 1 }] }
-```
-
-## 🏆 Défis Avancés (Optionnels)
-
-### Défi 1 : Persistance du Panier (★)
-Sauvegarder `items` dans localStorage pour conserver le panier après F5
-
-### Défi 2 : Code Promo (★★)
-Implémenter une réduction de 20% avec le code `POLY2027`
-
-### Défi 3 : Notifications Toast (★★★)
-Créer un `uiSlice` pour afficher des notifications lors de l'ajout d'articles
-
-## 👨‍🏫 Auteur
-
-**Dr. Abdelweheb GUEDDES**  
-École Polytechnique de Sousse — 2026-2027  
-Cours MERN Stack — Séance 6
-
-## 📝 Licence
-
-Projet pédagogique - MERN Stack
+1. Ajouter 1 écran (850 DT) et 2 claviers (2 × 180 DT).
+2. Attendu : badge **3**, total **1210 DT**, deux lignes dans le panier.
+3. Passer en mode sombre puis recharger : le thème est conservé.
