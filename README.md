@@ -46,7 +46,7 @@ API REST d'un blog, construite avec **Node.js**, **Express 5** et **MongoDB (Mon
 Le projet suit le modèle **MVC** (Model – View – Controller ; ici la « vue » est la réponse JSON).
 
 ```
-my-blog-api/
+my-blog-api-tp1-4/
 ├── server.js                    Point d'entrée : middlewares, montage des routeurs, connexion DB
 ├── src/
 │   ├── config/db.js             Connexion Mongoose
