@@ -1,242 +1,146 @@
-# 🚀 Application SPA MERN - Portail Complet avec Auth JWT, Redux Toolkit et IA Gemini
+# Portail MERN — React Router, JWT et IA Gemini
 
-> **TP Séances 7, 8 et 9** : Navigation React Router + Authentification JWT + Gestion d'état Redux Toolkit + Intelligence Artificielle Gemini  
-> École Polytechnique de Sousse - 2026-2027  
+Application monopage (SPA) complète : navigation **React Router v6**, communication **Axios** avec une API **Express**, authentification **JWT** gérée par **Redux Toolkit**, et assistant de rédaction **Google Gemini** appelé côté serveur.
 
-## 🌐 Déploiement en ligne (Défi 3 - Séance 9)
+| | |
+|---|---|
+| **Module** | MERN Stack — TP 7, 8 et 9 |
+| **Auteur** | Mohamed Aziz Mansour |
+| **Établissement** | École Polytechnique de Sousse, 2026-2027 |
 
-| Partie | Hébergeur | URL |
+---
+
+## Sommaire
+
+1. [Contenu par séance](#contenu-par-séance)
+2. [Architecture](#architecture)
+3. [Installation](#installation)
+4. [Routes](#routes)
+5. [Authentification](#authentification)
+6. [Intégration de Gemini](#intégration-de-gemini)
+7. [Déploiement](#déploiement)
+
+---
+
+## Contenu par séance
+
+| Séance | Thème | Réalisations |
 |---|---|---|
-| Front-End React | Vercel | https://mon-portail-router-aziz.vercel.app |
-| API Express | Render (Free) | https://mon-portail-router.onrender.com/api/health |
-| Base de données | MongoDB Atlas (M0 Free) | cluster privé (`MONGO_URI` dans Render) |
-| IA | Google Gemini `gemini-3.5-flash-lite` | appelée uniquement par Express (proxy BFF) |
+| **TP 7** | React Router & Axios | Layout commun avec `<Outlet />`, `NavLink` actif, route dynamique `/articles/:id`, page 404, instance Axios, CORS côté Express, filtre par catégorie |
+| **TP 8** | Authentification JWT | Login / Register (bcrypt), `authSlice` Redux persisté, intercepteur Axios qui ajoute le jeton, `ProtectedRoute`, déconnexion automatique sur 401 |
+| **TP 9** | IA générative | Brouillon d'article et résumé en 3 points via Gemini, prompt structuré, sortie JSON validée par schéma, liste blanche des tons, limitation de débit, configuration Render / Vercel |
 
-Compte de test : `etudiant@polytecsousse.tn` / `mern2026` (ou créer un compte via **Inscription**).
+## Architecture
 
-> ⏳ Render (plan gratuit) met l'API en veille après 15 min d'inactivité : le premier appel peut prendre ~50 s.
+```
+┌──────────────── Navigateur ────────────────┐        ┌──────────── Serveur Express (port 5000) ────────────┐
+│ React + React Router (SPA, port 5173)      │        │ cors → express.json → routes                        │
+│ Redux store { auth: { user, token } }      │ Axios  │ /api/auth      login, register (bcrypt + JWT)       │
+│ services/api.js                            │ ─────► │ /api/articles  GET public, POST/DELETE protégés     │
+│   intercepteur requête : Bearer <token>    │ ◄───── │ /api/ai        draft (JWT + rate limit), summarize  │
+│   intercepteur réponse : 401 → logout      │  JSON  │       └── geminiService.js ──► API Google Gemini    │
+└────────────────────────────────────────────┘        └─────────────────────────────────────────────────────┘
+```
 
-**Configuration du déploiement :**
-- `render.yaml` : Blueprint Render (build, démarrage, sonde `/api/health`, variables d'environnement).
-- `.env.production` : URL publique de l'API utilisée par `vite build` sur Vercel.
-- `vercel.json` : réécriture SPA vers `/index.html` (pas de 404 au F5).
-
-## 📋 Description du Projet
-
-Application **Single-Page Application (SPA)** complète avec :
-- ✅ Navigation multi-pages sans rechargement (React Router v6)
-- ✅ Communication temps réel avec serveur REST Express
-- ✅ Authentification sécurisée JWT (JSON Web Token)
-- ✅ Gestion d'état globale avec Redux Toolkit
-- ✅ Routes protégées avec middleware backend
-- ✅ Génération de contenu par IA (Google Gemini)
-- ✅ Résumés automatiques d'articles
-- ✅ Architecture 3-Tiers (Présentation → Métier → Données)
-
----
-
-## 🎯 Fonctionnalités Implémentées
-
-### 🔹 Navigation SPA
-- **Page d'accueil** (`/`) : Présentation du portail MERN
-- **Liste d'articles** (`/articles`) : Catalogue chargé depuis l'API Express
-- **Détail d'article** (`/articles/:id`) : Affichage d'un article + résumé IA
-- **Création d'article** (`/nouveau`) : Formulaire de publication avec génération IA
-- **Connexion** (`/login`) : Authentification utilisateur
-- **Page 404** : Gestion des routes inexistantes
-
-### 🔹 Authentification & Sécurité
-- **Login JWT** : Génération de token signé côté serveur
-- **Redux Toolkit** : Stockage du token et utilisateur dans le store global
-- **Routes protégées** : Composant `<ProtectedRoute>` avec redirection
-- **Middleware Express** : Vérification du token JWT sur routes sensibles
-- **Persistence** : Token conservé dans `localStorage`
-- **Logout** : Déconnexion avec suppression du token
-
-### 🔹 Intelligence Artificielle (Gemini)
-- **Génération de brouillon** : Prompt structuré pour créer articles complets
-- **Résumé automatique** : Condensation en 3-4 phrases clés
-- **API RESTful** : Endpoints `/api/ai/draft` et `/api/ai/summarize`
-
-### 🔹 Communication HTTP
-- **GET** `/api/articles` : Récupération de la liste complète
-- **GET** `/api/articles/:id` : Récupération d'un article spécifique
-- **POST** `/api/articles` : Création d'un nouvel article (protégée)
-- **DELETE** `/api/articles/:id` : Suppression
-- **POST** `/api/auth/login` : Authentification
-- **POST** `/api/ai/draft` : Génération IA
-- **POST** `/api/ai/summarize` : Résumé IA
-
----
-
-## 🛠️ Technologies Utilisées
-
-### Frontend
-- **React 18** : Bibliothèque UI
-- **Vite** : Build tool ultra-rapide
-- **React Router v6** : Navigation SPA
-- **Redux Toolkit** : Gestion d'état avec `createSlice`
-- **React-Redux** : Hooks `useSelector` et `useDispatch`
-- **Axios** : Client HTTP avec intercepteurs
-
-### Backend
-- **Node.js** : Runtime JavaScript
-- **Express** : Framework serveur REST
-- **CORS** : Gestion cross-origin
-- **JWT** : Authentification stateless
-- **bcryptjs** : Hachage des mots de passe
-- **dotenv** : Variables d'environnement
-- **Google Generative AI** : SDK Gemini
-
----
-
-## 📂 Structure du Projet
+La clé Gemini ne quitte jamais le serveur : Express joue le rôle de **BFF** (*Backend For Frontend*).
 
 ```
 mon-portail-router/
 ├── server/
-│   ├── middleware/
-│   │   └── authMiddleware.js         # Middleware JWT protect
-│   ├── routes/
-│   │   ├── authRoutes.js             # POST /api/auth/login
-│   │   └── aiRoutes.js               # POST /api/ai/draft & /summarize
-│   ├── services/
-│   │   └── geminiService.js          # Génération et résumé IA
-│   └── server.js                     # API Express + CORS (port 5000)
-├── src/
-│   ├── components/
-│   │   ├── Navbar.jsx                # Navigation avec logout conditionnel
-│   │   ├── Footer.jsx                # Pied de page
-│   │   └── ProtectedRoute.jsx        # HOC de protection routes
-│   ├── layouts/
-│   │   └── RootLayout.jsx            # Layout persistant avec <Outlet />
-│   ├── pages/
-│   │   ├── Accueil.jsx               # Page d'accueil
-│   │   ├── ArticleList.jsx           # Liste des articles (GET)
-│   │   ├── ArticleDetail.jsx         # Détail + résumé IA
-│   │   ├── ArticleCreate.jsx         # Création + génération IA
-│   │   ├── Login.jsx                 # Authentification JWT
-│   │   ├── APropos.jsx               # Page À propos
-│   │   └── NotFound.jsx              # Page 404
-│   ├── redux/
-│   │   ├── store.js                  # Configuration Redux store
-│   │   └── authSlice.js              # Slice auth (loginSuccess, logout)
-│   ├── services/
-│   │   └── api.js                    # Instance Axios + intercepteur JWT
-│   ├── App.jsx                       # Table de routage (<Routes>)
-│   ├── main.jsx                      # Point d'entrée (<BrowserRouter> + <Provider>)
-│   └── index.css                     # Styles globaux
-├── .env                              # Variables d'environnement (GEMINI_API_KEY, JWT_SECRET)
-├── .gitignore                        # Exclusion node_modules et .env
-├── vercel.json                       # Configuration déploiement Vercel
-└── package.json                      # Dépendances du projet
+│   ├── server.js                 API Express : CORS, articles, health check, MongoDB optionnel
+│   ├── middleware/authMiddleware.js   protect : vérification du JWT
+│   ├── routes/authRoutes.js      /login, /register
+│   ├── routes/aiRoutes.js        /draft, /summarize + express-rate-limit
+│   └── services/geminiService.js Prompts et appels Gemini (mode démo sans clé)
+└── src/
+    ├── main.jsx                  <Provider store> + <BrowserRouter>
+    ├── App.jsx                   Déclaration des routes
+    ├── layouts/RootLayout.jsx    Navbar + <Outlet /> + Footer
+    ├── components/               Navbar, Footer, ProtectedRoute
+    ├── pages/                    Accueil, ArticleList, ArticleDetail, ArticleCreate, Login, Register, NotFound
+    ├── redux/                    store.js, authSlice.js
+    └── services/api.js           Instance Axios et intercepteurs
 ```
 
----
+## Installation
 
-## 🚀 Installation et Démarrage
+**Prérequis :** Node.js 18 ou plus. MongoDB et la clé Gemini sont facultatifs : sans eux, l'API fonctionne en mode démonstration.
 
-### 1️⃣ Cloner le repository
-```bash
-git clone https://github.com/Kirazul/mon-portail-router.git
-cd mon-portail-router
-```
-
-### 2️⃣ Installer les dépendances
 ```bash
 npm install
+cp .env.example .env       # facultatif
+
+# Terminal 1 — API
+npm run server             # http://localhost:5000
+
+# Terminal 2 — Front-end
+npm run dev                # http://localhost:5173
 ```
 
-### 3️⃣ Configurer les variables d'environnement
-Créer un fichier `.env` à la racine :
-```env
-GEMINI_API_KEY=votre_cle_api_gemini
-JWT_SECRET=polytech_secret_key_2026
-CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
-```
+| Variable (`.env`) | Obligatoire | Description |
+|---|---|---|
+| `JWT_SECRET` | Recommandé | Clé de signature des jetons (valeur de secours en développement) |
+| `GEMINI_API_KEY` | Non | Clé Google AI Studio ; sans elle, réponses de démonstration |
+| `GEMINI_MODEL` | Non | Modèle utilisé (`gemini-3.5-flash-lite` par défaut) |
+| `MONGO_URI` | Non | Connexion MongoDB Atlas (sinon `database: memory-demo`) |
+| `CORS_ORIGINS` | Non | Origines autorisées, séparées par des virgules |
+| `VITE_API_URL` | Non | URL de l'API pour le front-end (`http://localhost:5000/api` par défaut) |
 
-### 4️⃣ Lancer les serveurs (2 terminaux)
+**Compte de test :** `etudiant@polytecsousse.tn` / `mern2026`
 
-**Terminal 1 - API Express (port 5000) :**
-```bash
-npm run server
-```
-✅ Serveur actif sur : `http://localhost:5000/api/articles`
+> Les articles et les comptes créés sont stockés en mémoire : ils sont réinitialisés au redémarrage du serveur.
 
-**Terminal 2 - Client React Vite (port 5173) :**
-```bash
-npm run dev
-```
-✅ Application accessible sur : `http://localhost:5173`
+## Routes
 
----
+### Front-end (React Router)
 
-## 🎓 Travail Réalisé - Architecture Technique
+| Chemin | Page | Accès |
+|---|---|---|
+| `/` | Accueil | Public |
+| `/articles` | Liste + filtre par catégorie | Public |
+| `/articles/:id` | Détail, résumé IA, suppression | Public (suppression si connecté) |
+| `/nouveau` | Création + brouillon IA | Protégé (`ProtectedRoute`) |
+| `/login`, `/register` | Authentification | Public |
+| `*` | Page 404 | — |
 
-### **TP7 : React Router v6 - Navigation SPA**
-- Configuration `<BrowserRouter>` dans `main.jsx`
-- Composant `<Navbar>` avec `<NavLink>` et style actif
-- Layout persistant `<RootLayout>` avec `<Outlet />`
-- Table de routage dans `App.jsx` avec routes imbriquées
-- Hooks `useParams()` et `useNavigate()` pour navigation dynamique
-- Instance Axios centralisée dans `services/api.js`
-- Chargement asynchrone avec triptyque loading/error/data
+### API Express
 
-### **TP8 : Authentification JWT + Redux Toolkit**
-- **Backend** :
-  - Middleware `protect` dans `authMiddleware.js` (vérification JWT)
-  - Route `/api/auth/login` avec `bcrypt.compare()` et `jwt.sign()`
-  - Protection de `POST /api/articles` avec middleware `protect`
-- **Frontend** :
-  - Configuration Redux avec `configureStore` dans `redux/store.js`
-  - Slice `authSlice.js` avec actions `loginSuccess` et `logout`
-  - Enveloppement de `<App />` dans `<Provider store={store}>`
-  - Intercepteur Axios pour injection automatique du token
-  - Page `Login.jsx` avec `dispatch(loginSuccess(data))`
-  - Composant `<ProtectedRoute>` avec `useSelector` et `<Navigate>`
-  - Navbar conditionnelle (Connexion vs Déconnexion)
+| Méthode | Route | Accès | Description |
+|---|---|---|---|
+| GET | `/api/health` | Public | État du service (utilisé par Render) |
+| GET | `/api/articles` | Public | Liste des articles |
+| GET | `/api/articles/:id` | Public | Un article (404 sinon) |
+| POST | `/api/articles` | JWT | Crée un article ; auteur = nom dans le jeton |
+| DELETE | `/api/articles/:id` | JWT | Supprime un article |
+| POST | `/api/auth/register` | Public | Crée un compte (mot de passe ≥ 6 caractères) |
+| POST | `/api/auth/login` | Public | Retourne `{ token, user }` (jeton valable 2 h) |
+| POST | `/api/ai/draft` | JWT, 10 req/min | Brouillon : `{ titre, ton }` → `{ brouillon }` |
+| POST | `/api/ai/summarize` | Public | Résumé : `{ titre, contenu }` → `{ points[3], tempsLecture }` |
 
-### **TP9 : Intelligence Artificielle Gemini + Déploiement**
-- **Service IA** :
-  - `geminiService.js` avec `GoogleGenerativeAI`
-  - Fonction `generateDraft(topic)` : prompt structuré 3 sections
-  - Fonction `summarizeText(text)` : condensation en phrases clés
-- **Routes IA** :
-  - `POST /api/ai/draft` : génération de brouillon JSON
-  - `POST /api/ai/summarize` : résumé de texte
-- **Frontend IA** :
-  - `ArticleCreate.jsx` : bouton "Générer Brouillon" avec state `topic`
-  - `ArticleDetail.jsx` : bouton "Résumer avec IA" avec state `summary`
-- **Déploiement** :
-  - Fichier `vercel.json` pour serveur Express
-  - Variable `CORS_ORIGINS` pour multi-environnements
-  - Route `/api/health` pour health check
-  - `.gitignore` pour sécuriser `.env`
+## Authentification
 
----
+1. `Login.jsx` envoie `POST /api/auth/login`.
+2. Le serveur compare le mot de passe avec `bcrypt.compare` et signe un JWT `{ id, name, role }`.
+3. `dispatch(loginSuccess({ token, user }))` enregistre la session dans Redux et dans `localStorage` (survit à F5).
+4. L'intercepteur de requête Axios ajoute `Authorization: Bearer <token>` à chaque appel.
+5. Côté serveur, le middleware `protect` vérifie la signature et l'expiration, puis remplit `req.user`.
+6. Si une réponse vaut **401** (jeton expiré), l'intercepteur de réponse déclenche `logout()` et redirige vers `/login`.
+7. `ProtectedRoute` redirige vers `/login` tout visiteur non connecté qui ouvre `/nouveau`.
 
-## 🧪 Vérification du Fonctionnement
+## Intégration de Gemini
 
-### Ouvrir DevTools (F12 → Network)
+- **Prompt structuré** : instruction système en blocs `ROLE`, `PUBLIC`, `FORMAT`, `SECURITE` ; la donnée de l'utilisateur est isolée entre balises `<sujet>…</sujet>`.
+- **Anti-injection** : le modèle reçoit la consigne de traiter le contenu des balises comme une donnée ; le ton est validé contre une liste blanche (`Academique`, `Vulgarisation`, `Synthetique`).
+- **Sortie structurée** : le résumé est demandé en JSON conforme à un schéma (`points`, `tempsLecture`), puis analysé par `JSON.parse`.
+- **Protection du quota** : `express-rate-limit` limite `/api/ai/draft` à 10 requêtes par minute et par IP.
+- **Mode démo** : sans `GEMINI_API_KEY`, le service renvoie une réponse simulée ; l'application reste démontrable hors ligne.
 
-1. ✅ **Zéro rechargement HTML** : Aucune requête document lors des clics
-2. ✅ **Chargement GET Axios** : Statut 200 OK sur `/api/articles`
-3. ✅ **Login JWT** : Statut 200 OK sur `/api/auth/login` avec token
-4. ✅ **Routes protégées** : Redirection `/login` si non authentifié
-5. ✅ **Génération IA** : Statut 200 OK sur `/api/ai/draft`
-6. ✅ **Résumé IA** : Statut 200 OK sur `/api/ai/summarize`
-7. ✅ **Logout Redux** : Token supprimé du localStorage
+## Déploiement
 
----
+| Partie | Hébergeur | Fichier de configuration |
+|---|---|---|
+| Front-end | Vercel | `vercel.json` (réécriture SPA vers `index.html`), `.env.production` (`VITE_API_URL`) |
+| API | Render | `render.yaml` (build, démarrage, sonde `/api/health`, variables) |
+| Base de données | MongoDB Atlas | `MONGO_URI` défini dans Render |
 
-## 👨‍💻 Auteur
-
-**Mohamed Aziz Mansour**  
-📧 mansour.mohamedaziz1@gmail.com  
-🎓 École Polytechnique de Sousse
-
----
-
-## 📄 Licence
-
-Ce projet est un travail académique réalisé dans le cadre du cours MERN Stack.
+`app.set('trust proxy', 1)` est nécessaire derrière le proxy de Render pour que la limitation de débit lise la véritable adresse IP du client.
