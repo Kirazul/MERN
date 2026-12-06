@@ -8,6 +8,15 @@ Application monopage (SPA) complète : navigation **React Router v6**, communica
 | **Auteur** | Mohamed Aziz Mansour |
 | **Établissement** | École Polytechnique de Sousse, 2026-2027 |
 
+## Application en ligne
+
+| Partie | URL |
+|---|---|
+| **Site (Vercel)** | https://mon-portail-router-aziz.vercel.app |
+| **API (Render)** | https://mon-portail-router-aziz.onrender.com/api/health |
+
+Compte de test : `etudiant@polytecsousse.tn` / `mern2026`. L'offre gratuite de Render met l'API en veille après 15 minutes d'inactivité : le premier appel peut prendre environ 50 secondes.
+
 ---
 
 ## Sommaire
@@ -137,10 +146,22 @@ npm run dev                # http://localhost:5173
 
 ## Déploiement
 
-| Partie | Hébergeur | Fichier de configuration |
+Déploiement réalisé selon les 4 phases de la séance 9 (défi 3).
+
+| Phase | Plateforme | Réalisation |
 |---|---|---|
-| Front-end | Vercel | `vercel.json` (réécriture SPA vers `index.html`), `.env.production` (`VITE_API_URL`) |
-| API | Render | `render.yaml` (build, démarrage, sonde `/api/health`, variables) |
-| Base de données | MongoDB Atlas | `MONGO_URI` défini dans Render |
+| A | GitHub | Branche `tp7-9-mon-portail-router` du dépôt `Kirazul/MERN` ; `.env` et `node_modules/` exclus par `.gitignore` |
+| B | MongoDB Atlas (M0) | Cluster `Cluster0`, base `mern_blog`, utilisateur `polytech_user`, accès réseau `0.0.0.0/0` (IP de Render variables) |
+| C | Render (Free, Frankfurt) | Web Service Node : `npm install` / `node server/server.js`, sonde `/api/health`, variables `MONGO_URI`, `JWT_SECRET`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `CORS_ORIGINS` |
+| D | Vercel | Preset Vite, `npm run build` → `dist`, variable `VITE_API_URL=https://mon-portail-router-aziz.onrender.com/api` |
+| Boucle CORS | Render | `CORS_ORIGINS=http://localhost:5173,https://mon-portail-router-aziz.vercel.app` |
+
+| Fichier | Rôle |
+|---|---|
+| `vercel.json` | Réécriture de toute URL vers `index.html` : pas de 404 au F5 sur `/articles/1` ou `/nouveau` |
+| `.env.production` | `VITE_API_URL` utilisé par `vite build` (adresse publique, pas un secret) |
+| `render.yaml` | Blueprint Render équivalent (build, démarrage, sonde, variables) |
+
+Les secrets (`MONGO_URI`, `JWT_SECRET`, `GEMINI_API_KEY`) sont saisis uniquement dans Render, jamais dans Git.
 
 `app.set('trust proxy', 1)` est nécessaire derrière le proxy de Render pour que la limitation de débit lise la véritable adresse IP du client.
