@@ -2,6 +2,7 @@
 import React from 'react';
 import { useDispatch } from 'react-redux';
 import { addItem } from '../redux/cartSlice';
+import { showToast } from '../redux/uiSlice';
 
 const PRODUCTS = [
   {
@@ -41,7 +42,12 @@ export default function ProductList() {
 
           <span>{product.price} DT</span>
 
-          <button onClick={() => dispatch(addItem(product))}>
+          <button
+            onClick={() => {
+              dispatch(addItem(product));
+              dispatch(showToast(`${product.name} ajouté au panier`)); // Défi 3
+            }}
+          >
             + Ajouter
           </button>
         </div>

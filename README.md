@@ -22,6 +22,14 @@ Sans état global, une donnée utilisée par un composant profond (le nombre d'a
 - Badge du panier dans la barre de navigation.
 - Thème clair / sombre, conservé après rechargement (`localStorage`).
 
+### Défis réalisés
+
+| Défi | Réalisation |
+|---|---|
+| 1 — Panier persistant (★) | `items` lu depuis `localStorage('techstore_cart')` au démarrage, sauvegardé dans `recalculateTotals` : le panier et le badge survivent à F5 |
+| 2 — Code promo (★★) | Reducer `applyPromoCode` : `POLY2027` donne 20 % de remise (`discountPercent`), montant remisé affiché en vert |
+| 3 — Notifications toast (★★★) | Second slice `uiSlice` (`showToast` / `hideToast`), composant `NotificationToast` masqué après 3 s |
+
 ## Stack technique
 
 React 19 · Vite 8 · Redux Toolkit 2 · React-Redux 9
@@ -35,12 +43,14 @@ src/
 ├── context/
 │   └── ThemeContext.jsx      createContext, ThemeProvider, hook useTheme()
 ├── redux/
-│   ├── store.js              configureStore({ reducer: { cart } })
-│   └── cartSlice.js          createSlice : addItem, removeItem, clearCart
+│   ├── store.js              configureStore({ reducer: { cart, ui } })
+│   ├── cartSlice.js          addItem, removeItem, clearCart, applyPromoCode + localStorage
+│   └── uiSlice.js            showToast, hideToast
 ├── components/
 │   ├── Navbar.jsx            Lit le thème (Context) et totalCount (Redux)
 │   ├── ProductList.jsx       dispatch(addItem(product))
-│   └── Cart.jsx              Lit le panier, dispatch des actions
+│   ├── Cart.jsx              Panier, code promo, dispatch des actions
+│   └── NotificationToast.jsx Notification verte (3 s)
 └── data/products.js
 ```
 
@@ -100,4 +110,6 @@ Clic « + Ajouter »  →  dispatch(addItem(produit))  →  reducer cartSlice
 
 1. Ajouter 1 écran (850 DT) et 2 claviers (2 × 180 DT).
 2. Attendu : badge **3**, total **1210 DT**, deux lignes dans le panier.
-3. Passer en mode sombre puis recharger : le thème est conservé.
+3. Saisir `POLY2027` puis « Appliquer » : remise de 20 %, **968 DT** en vert.
+4. Recharger (F5) : le panier, le badge et le thème sont conservés.
+5. Chaque clic sur « + Ajouter » affiche une notification verte pendant 3 secondes.
