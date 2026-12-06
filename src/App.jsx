@@ -6,6 +6,7 @@ import ArticleList from './pages/ArticleList';
 import ArticleDetail from './pages/ArticleDetail';
 import ArticleCreate from './pages/ArticleCreate';
 import Login from './pages/Login';
+import Register from './pages/Register';
 import NotFound from './pages/NotFound';
 import ProtectedRoute from './components/ProtectedRoute';
 
@@ -19,6 +20,7 @@ export default function App() {
         <Route path="articles/:id" element={<ArticleDetail />} />
         <Route path="nouveau" element={<ProtectedRoute><ArticleCreate /></ProtectedRoute>} />
         <Route path="login" element={<Login />} />
+        <Route path="register" element={<Register />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

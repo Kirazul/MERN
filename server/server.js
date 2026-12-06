@@ -9,6 +9,9 @@ import { protect } from './middleware/authMiddleware.js';
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+// Render place l'API derriere un proxy : necessaire pour que express-rate-limit lise la vraie IP
+app.set('trust proxy', 1);
+
 // 1. CORS dynamique : autorise localhost en dev + l'URL Vercel en production
 const allowedOrigins = (process.env.CORS_ORIGINS || 'http://localhost:5173')
   .split(',').map((o) => o.trim());
@@ -28,7 +31,7 @@ let articles = [
   {
     id: 1,
     titre: "L'essor du MERN Stack en 2026",
-    auteur: 'Dr. Gueddes',
+    auteur: 'Aziz',
     categorie: 'Architecture',
     contenu: 'Le couplage de Node.js, Express, MongoDB et React permet de construire des applications Single-Page reactives et modulaires.'
   },
@@ -42,14 +45,14 @@ let articles = [
   {
     id: 3,
     titre: 'Flux Unidirectionnel Redux Toolkit',
-    auteur: 'Dr. Gueddes',
+    auteur: 'Aziz',
     categorie: 'Front-End',
     contenu: 'Utilisation conjointe de createSlice et Immer pour garantir des mises a jour d etat predictibles et tracables.'
   },
   {
     id: 4,
     titre: 'Communication Asynchrone avec Axios',
-    auteur: 'Dr. Gueddes',
+    auteur: 'Aziz',
     categorie: 'Back-End',
     contenu: 'Une instance Axios centralisee simplifie les appels HTTP GET, POST et DELETE entre React Router et Express.'
   }
@@ -58,6 +61,28 @@ let articles = [
 // Routes Auth & IA
 app.use('/api/auth', authRoutes);
 app.use('/api/ai', aiRoutes);
+
+// Liste des routes exposees (affichee a la racine et sur les routes inconnues)
+const ROUTES = [
+  'GET    /api/health',
+  'GET    /api/articles',
+  'GET    /api/articles/:id',
+  'POST   /api/articles          (JWT)',
+  'DELETE /api/articles/:id      (JWT)',
+  'POST   /api/auth/login',
+  'POST   /api/auth/register',
+  'POST   /api/ai/draft          (JWT)',
+  'POST   /api/ai/summarize'
+];
+
+// GET / : page d'accueil de l'API (evite le message "Cannot GET /")
+app.get('/', (req, res) => {
+  res.status(200).json({
+    message: "Bienvenue sur l'API de Aziz Portal -- Mern",
+    application: 'https://mon-portail-router-aziz.vercel.app',
+    routes: ROUTES
+  });
+});
 
 // Sonde de disponibilite verifiee par Render a chaque deploiement
 app.get('/api/health', (req, res) => {
@@ -108,6 +133,22 @@ app.delete('/api/articles/:id', protect, (req, res) => {
   articles = articles.filter((a) => a.id !== id);
   res.status(200).json({ message: 'Article supprime avec succes.', id });
 });
+
+// Route inconnue ou mauvaise methode (ex : GET /api/auth/login depuis la barre d'adresse)
+app.use((req, res) => {
+  res.status(404).json({
+    message: `Route introuvable : ${req.method} ${req.path}. ` +
+      'Les routes POST/DELETE ne s ouvrent pas dans la barre d adresse : utilisez l application.',
+    routes: ROUTES
+  });
+});
+
+// Connexion a MongoDB Atlas (uniquement si MONGO_URI est defini, sinon mode memory-demo)
+if (process.env.MONGO_URI) {
+  mongoose.connect(process.env.MONGO_URI)
+    .then(() => console.log('[MongoDB] Connexion a MongoDB Atlas reussie.'))
+    .catch((err) => console.error('[MongoDB] Erreur de connexion :', err.message));
+}
 
 app.listen(PORT, () => {
   console.log(`[API Express + CORS] Serveur actif sur http://localhost:${PORT}/api/articles`);

@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import api from '../services/api';
 import { loginSuccess } from '../redux/authSlice';
 
 export default function Login() {
-  const [email, setEmail] = useState('etudiant@polytecsousse.tn');
-  const [password, setPassword] = useState('mern2026');
+  const location = useLocation();
+  const [email, setEmail] = useState(location.state?.email || 'etudiant@polytecsousse.tn');
+  const [password, setPassword] = useState(location.state?.email ? '' : 'mern2026');
   const [erreur, setErreur] = useState('');
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -27,6 +28,7 @@ export default function Login() {
   return (
     <div style={{ maxWidth: '420px', margin: '40px auto', background: 'white', padding: '24px', borderRadius: '12px', border: '1px solid #e2e8f0' }}>
       <h2 style={{ marginBottom: '16px' }}>Connexion au Portail</h2>
+      {location.state?.message && !erreur && <p style={{ color: '#059669', marginBottom: '12px' }}>{location.state.message}</p>}
       {erreur && <p style={{ color: '#dc2626', marginBottom: '12px' }}>{erreur}</p>}
       <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
         <input
@@ -47,6 +49,9 @@ export default function Login() {
         />
         <button type="submit" className="btn-primary">Se connecter</button>
       </form>
+      <p style={{ marginTop: '14px', fontSize: '0.9rem' }}>
+        Pas encore de compte ? <Link to="/register">Creer un compte</Link>
+      </p>
     </div>
   );
 }

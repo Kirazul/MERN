@@ -11,7 +11,7 @@ export default function Navbar() {
   return (
     <header style={{ backgroundColor: '#1e3a8a', color: 'white', padding: '14px 20px' }}>
       <div className="container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <h1 style={{ fontSize: '1.2rem' }}>Polytech Portal -- MERN S7</h1>
+        <h1 style={{ fontSize: '1.2rem' }}>Aziz Portal -- Mern</h1>
         <nav style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
           {/* L'attribut "end" sur "/" evite qu'Accueil reste actif sur "/articles" */}
           <NavLink to="/" end className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
@@ -33,9 +33,14 @@ export default function Navbar() {
               </button>
             </>
           ) : (
-            <NavLink to="/login" className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
-              Connexion
-            </NavLink>
+            <>
+              <NavLink to="/login" className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
+                Connexion
+              </NavLink>
+              <NavLink to="/register" className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
+                Inscription
+              </NavLink>
+            </>
           )}
         </nav>
       </div>

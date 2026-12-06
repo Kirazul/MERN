@@ -1,0 +1,22 @@
+# Blueprint Render : deploie l'API Express (Seance 9 - Phase C) sans saisie manuelle
+# Render > New + > Blueprint > choisir ce depot > renseigner MONGO_URI et GEMINI_API_KEY > Apply
+services:
+  - type: web
+    name: mon-portail-router
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm install
+    startCommand: node server/server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: MONGO_URI
+        sync: false # demande a la creation (chaine mongodb+srv://... d'Atlas)
+      - key: GEMINI_API_KEY
+        sync: false # demande a la creation (cle AIzaSy... de Google AI Studio)
+      - key: JWT_SECRET
+        generateValue: true # Render genere un secret aleatoire
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: CORS_ORIGINS
+        value: http://localhost:5173,https://mon-portail-router-aziz.vercel.app

@@ -2,7 +2,24 @@
 
 > **TP Séances 7, 8 et 9** : Navigation React Router + Authentification JWT + Gestion d'état Redux Toolkit + Intelligence Artificielle Gemini  
 > École Polytechnique de Sousse - 2026-2027  
-> Dr. Abdelweheb GUEDDES
+
+## 🌐 Déploiement en ligne (Défi 3 - Séance 9)
+
+| Partie | Hébergeur | URL |
+|---|---|---|
+| Front-End React | Vercel | https://mon-portail-router-aziz.vercel.app |
+| API Express | Render (Free) | https://mon-portail-router.onrender.com/api/health |
+| Base de données | MongoDB Atlas (M0 Free) | cluster privé (`MONGO_URI` dans Render) |
+| IA | Google Gemini `gemini-3.5-flash-lite` | appelée uniquement par Express (proxy BFF) |
+
+Compte de test : `etudiant@polytecsousse.tn` / `mern2026` (ou créer un compte via **Inscription**).
+
+> ⏳ Render (plan gratuit) met l'API en veille après 15 min d'inactivité : le premier appel peut prendre ~50 s.
+
+**Configuration du déploiement :**
+- `render.yaml` : Blueprint Render (build, démarrage, sonde `/api/health`, variables d'environnement).
+- `.env.production` : URL publique de l'API utilisée par `vite build` sur Vercel.
+- `vercel.json` : réécriture SPA vers `/index.html` (pas de 404 au F5).
 
 ## 📋 Description du Projet
 

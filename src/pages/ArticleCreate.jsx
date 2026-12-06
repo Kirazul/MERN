@@ -6,6 +6,7 @@ export default function ArticleCreate() {
   const [titre, setTitre] = useState('');
   const [categorie, setCategorie] = useState('Architecture');
   const [contenu, setContenu] = useState('');
+  const [ton, setTon] = useState('Academique');
   const [loadingAI, setLoadingAI] = useState(false);
   const [erreur, setErreur] = useState('');
   const navigate = useNavigate();
@@ -32,7 +33,7 @@ export default function ArticleCreate() {
       setErreur('');
       setLoadingAI(true);
       // L'intercepteur Axios (Seance 8) lit store.getState().auth.token automatiquement !
-      const res = await api.post('/ai/draft', { titre });
+      const res = await api.post('/ai/draft', { titre, ton });
       setContenu(res.data.brouillon);
     } catch (err) {
       setErreur(err.response?.data?.message || 'Erreur assistant Gemini.');
@@ -67,6 +68,18 @@ export default function ArticleCreate() {
               <option value="Front-End">Front-End</option>
               <option value="Back-End">Back-End</option>
               <option value="Cybersecurite">Cybersecurite</option>
+            </select>
+          </div>
+          <div style={{ flex: 1 }}>
+            <label style={{ display: 'block', marginBottom: '6px', fontWeight: '600' }}>Ton (IA)</label>
+            <select
+              value={ton}
+              onChange={(e) => setTon(e.target.value)}
+              style={{ width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
+            >
+              <option value="Academique">Academique</option>
+              <option value="Vulgarisation">Vulgarisation</option>
+              <option value="Synthetique">Synthetique</option>
             </select>
           </div>
           <button
