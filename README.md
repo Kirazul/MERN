@@ -45,7 +45,7 @@ Application monopage (SPA) complète : navigation **React Router v6**, communica
 La clé Gemini ne quitte jamais le serveur : Express joue le rôle de **BFF** (*Backend For Frontend*).
 
 ```
-mon-portail-router/
+mon-portail-router-tp7-9/
 ├── server/
 │   ├── server.js                 API Express : CORS, articles, health check, MongoDB optionnel
 │   ├── middleware/authMiddleware.js   protect : vérification du JWT
