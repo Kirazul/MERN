@@ -1,5 +1,7 @@
 // Test de bout en bout de l'API (le serveur doit tourner : npm run dev)
 // Usage : node tests/smoke.js [http://localhost:3000]
+require('dotenv').config({ quiet: true });
+const mongoose = require('mongoose');
 const BASE = process.argv[2] || 'http://localhost:3000';
 let ok = 0, ko = 0;
 
@@ -70,10 +72,51 @@ function check(label, condition) {
 
   r = await call('DELETE', `/api/articles/${id}`, null, tokenB);
   check('suppression par un autre -> 403', r.status === 403);
+  // --- S3 exercice 1 : validation de bio / phone par le schema ---
+  r = await call('POST', '/api/users/register', { name: 'Tel', email: `tel${stamp}@test.tn`, password: 'secret123', phone: '123' });
+  check('phone invalide (pas 8 chiffres) -> 400', r.status === 400);
+  r = await call('POST', '/api/users/register', { name: 'Bio', email: `bio${stamp}@test.tn`, password: 'secret123', bio: 'x'.repeat(201) });
+  check('bio > 200 caracteres -> 400', r.status === 400);
+  r = await call('POST', '/api/users/register', { name: 'Ok', email: `ok${stamp}@test.tn`, password: 'secret123', phone: '22123456', bio: 'Etudiant MERN' });
+  check('phone 8 chiffres + bio -> 201', r.status === 201);
+  r = await call('POST', '/api/auth/register', { name: 'X', email: 'pas-un-email', password: 'secret123' });
+  check('email invalide (validators.js) -> 400', r.status === 400);
+
+  // --- S3 exercice 2 : getUserById + CastError ---
+  const me = await call('GET', '/api/users/profile', null, tokenA);
+  const aliceId = me.data._id;
+  r = await call('GET', `/api/users/${aliceId}`, null, tokenB);
+  check('GET /api/users/:id -> 200 sans mot de passe', r.status === 200 && r.data.email === alice.email && r.data.password === undefined);
+  r = await call('GET', '/api/users/123', null, tokenB);
+  check('GET /api/users/:id mal forme -> 400 (CastError)', r.status === 400);
+  r = await call('GET', '/api/users/507f1f77bcf86cd799439011', null, tokenB);
+  check('GET /api/users/:id inexistant -> 404', r.status === 404);
+
+  // --- S3 exercice 1 : suppression avec integrite referentielle (admin) ---
+  r = await call('DELETE', `/api/users/${aliceId}`, null, tokenB);
+  check('DELETE user par non-admin -> 403', r.status === 403);
+  r = await call('POST', '/api/users/register', { name: 'Court', email: `court${stamp}@test.tn`, password: '123' });
+  check('mot de passe < 6 caracteres -> 400', r.status === 400);
+  r = await call('POST', '/api/auth/register', { name: 'Maj', email: alice.email.toUpperCase(), password: 'secret123' });
+  check('email deja pris (majuscules) -> 409', r.status === 409);
+  await mongoose.connect(process.env.MONGODB_URI);
+  await mongoose.connection.collection('users').updateOne({ email: bob.email }, { $set: { role: 'admin' } });
+  await mongoose.disconnect();
+  r = await call('DELETE', `/api/users/${aliceId}`, null, tokenB);
+  check('DELETE user ayant des articles -> 400', r.status === 400);
+  r = await call('PUT', `/api/users/${aliceId}/role`, {}, tokenB);
+  check('role manquant -> 400', r.status === 400);
+  r = await call('PUT', '/api/users/123/role', { role: 'admin' }, tokenB);
+  check('role sur id mal forme -> 400', r.status === 400);
+
   r = await call('DELETE', `/api/articles/${id}`, null, tokenA);
   check('suppression par l auteur -> 200', r.status === 200);
   r = await call('GET', `/api/articles/${id}`);
   check('article supprime -> 404', r.status === 404);
+  r = await call('DELETE', `/api/users/${aliceId}`, null, tokenB);
+  check('DELETE user sans articles (admin) -> 200', r.status === 200);
+  r = await call('GET', `/api/users/${aliceId}`, null, tokenB);
+  check('utilisateur supprime -> 404', r.status === 404);
 
   console.log(`\n${ok} reussis, ${ko} echoues`);
   process.exit(ko ? 1 : 0);

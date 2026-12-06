@@ -110,6 +110,11 @@ URL de base : `http://localhost:3000`
 | PUT | `/api/users/update-password` | Connecté | `oldPassword`, `newPassword` |
 | GET | `/api/users` | Admin | Liste de tous les utilisateurs (sans mot de passe) |
 | PUT | `/api/users/:id/role` | Admin | Change le rôle (`user` / `admin`) |
+| GET | `/api/users/:id` | Connecté | Un utilisateur sans mot de passe (400 si l'ObjectId est mal formé, 404 sinon) |
+| DELETE | `/api/users/:id` | Admin | Supprime un utilisateur ; **400 s'il a encore des articles** (intégrité référentielle, S3 ex. 1) |
+
+Le schéma `User` valide aussi `bio` (200 caractères max) et `phone` (exactement 8 chiffres) : une valeur invalide renvoie 400 (S3 ex. 1).
+L'email et les champs obligatoires sont d'abord vérifiés par `utils/validators.js` (S2).
 
 ### Articles — `/api/articles`
 
@@ -159,4 +164,4 @@ curl -X POST http://localhost:3000/api/articles \
   -d '{"title":"Premier article","content":"Bonjour MERN"}'
 ```
 
-Le dossier `tests/` contient un script de test automatisé de bout en bout : `node tests/smoke.js` (serveur démarré).
+Le dossier `tests/` contient un script de test automatisé de bout en bout : `node tests/smoke.js` (serveur démarré) : **34 vérifications**, dont les exercices S3 et S4.
