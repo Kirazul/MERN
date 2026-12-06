@@ -43,7 +43,7 @@
     <tr><td>Étudiant</td><td>Mohamed Aziz Mansour</td></tr>
     <tr><td>Établissement</td><td>École Polytechnique de Sousse</td></tr>
     <tr><td>Année</td><td>2026-2027</td></tr>
-    <tr><td>Projets</td><td>my-blog-api · mon-compteur-react · mon-app-state · mon-portail-router</td></tr>
+    <tr><td>Projets</td><td>my-blog-api-tp1-4 · mon-compteur-react-tp5 · mon-app-state-tp6 · mon-portail-router-tp7-9</td></tr>
   </table>
   <p class="small" style="margin-top:30pt">Ce document explique chaque TP : ce qui a été construit, comment le code fonctionne, comment le lancer, et les questions que l'enseignant peut poser.</p>
 </div>
@@ -53,10 +53,10 @@
   <ol>
     <li>Vue d'ensemble de la stack MERN</li>
     <li>Démarrer les projets le jour de la présentation</li>
-    <li>TP 1 à 4 — API REST : Express, MongoDB, JWT (<code>my-blog-api</code>)</li>
-    <li>TP 5 — Hooks React : useState et useEffect (<code>mon-compteur-react</code>)</li>
-    <li>TP 6 — État global : Context et Redux Toolkit (<code>mon-app-state</code>)</li>
-    <li>TP 7 — React Router et Axios (<code>mon-portail-router</code>)</li>
+    <li>TP 1 à 4 — API REST : Express, MongoDB, JWT (<code>my-blog-api-tp1-4</code>)</li>
+    <li>TP 5 — Hooks React : useState et useEffect (<code>mon-compteur-react-tp5</code>)</li>
+    <li>TP 6 — État global : Context et Redux Toolkit (<code>mon-app-state-tp6</code>)</li>
+    <li>TP 7 — React Router et Axios (<code>mon-portail-router-tp7-9</code>)</li>
     <li>TP 8 — Authentification JWT côté client</li>
     <li>TP 9 — IA générative avec Gemini et déploiement</li>
     <li>Questions probables de l'enseignant, avec réponses</li>
@@ -68,8 +68,8 @@
 <h2>1. Vue d'ensemble de la stack MERN</h2>
 <table>
   <tr><th>Lettre</th><th>Technologie</th><th>Rôle</th><th>Où dans les TP</th></tr>
-  <tr><td>M</td><td>MongoDB</td><td>Base NoSQL orientée documents (JSON/BSON), collections au lieu de tables</td><td>my-blog-api (Mongoose)</td></tr>
-  <tr><td>E</td><td>Express</td><td>Framework HTTP pour Node : routes, middlewares, réponses JSON</td><td>my-blog-api, server/ du portail</td></tr>
+  <tr><td>M</td><td>MongoDB</td><td>Base NoSQL orientée documents (JSON/BSON), collections au lieu de tables</td><td>my-blog-api-tp1-4 (Mongoose)</td></tr>
+  <tr><td>E</td><td>Express</td><td>Framework HTTP pour Node : routes, middlewares, réponses JSON</td><td>my-blog-api-tp1-4, server/ du portail</td></tr>
   <tr><td>R</td><td>React</td><td>Bibliothèque d'interfaces par composants, rendu dans le navigateur</td><td>TP 5 à 9</td></tr>
   <tr><td>N</td><td>Node.js</td><td>Moteur JavaScript côté serveur (V8), non bloquant</td><td>Toutes les API</td></tr>
 </table>
@@ -79,15 +79,15 @@
 <h3>Progression des TP</h3>
 <table>
   <tr><th>TP</th><th>Projet</th><th>Notion centrale</th></tr>
-  <tr><td>1</td><td>my-blog-api / exercices_js.js</td><td>JavaScript moderne : destructuring, <code>find</code>, <code>filter</code>, fonctions fléchées</td></tr>
-  <tr><td>2</td><td>my-blog-api</td><td>Serveur Express minimal, routes, JSON</td></tr>
-  <tr><td>3</td><td>my-blog-api</td><td>MongoDB + Mongoose : schémas, modèles, CRUD, <code>populate</code></td></tr>
-  <tr><td>4</td><td>my-blog-api</td><td>Sécurité : bcrypt, JWT, middleware <code>protect</code>, rôles</td></tr>
-  <tr><td>5</td><td>mon-compteur-react</td><td>Composants, props, <code>useState</code>, <code>useEffect</code>, nettoyage</td></tr>
-  <tr><td>6</td><td>mon-app-state</td><td>État global : Context API et Redux Toolkit</td></tr>
-  <tr><td>7</td><td>mon-portail-router</td><td>SPA avec React Router, Axios, CORS</td></tr>
-  <tr><td>8</td><td>mon-portail-router</td><td>Auth JWT côté client : Redux, intercepteurs, routes protégées</td></tr>
-  <tr><td>9</td><td>mon-portail-router</td><td>IA générative (Gemini) via le serveur, déploiement</td></tr>
+  <tr><td>1</td><td>my-blog-api-tp1-4 / exercices_js.js</td><td>JavaScript moderne : destructuring, <code>find</code>, <code>filter</code>, fonctions fléchées</td></tr>
+  <tr><td>2</td><td>my-blog-api-tp1-4</td><td>Serveur Express minimal, routes, JSON</td></tr>
+  <tr><td>3</td><td>my-blog-api-tp1-4</td><td>MongoDB + Mongoose : schémas, modèles, CRUD, <code>populate</code></td></tr>
+  <tr><td>4</td><td>my-blog-api-tp1-4</td><td>Sécurité : bcrypt, JWT, middleware <code>protect</code>, rôles</td></tr>
+  <tr><td>5</td><td>mon-compteur-react-tp5</td><td>Composants, props, <code>useState</code>, <code>useEffect</code>, nettoyage</td></tr>
+  <tr><td>6</td><td>mon-app-state-tp6</td><td>État global : Context API et Redux Toolkit</td></tr>
+  <tr><td>7</td><td>mon-portail-router-tp7-9</td><td>SPA avec React Router, Axios, CORS</td></tr>
+  <tr><td>8</td><td>mon-portail-router-tp7-9</td><td>Auth JWT côté client : Redux, intercepteurs, routes protégées</td></tr>
+  <tr><td>9</td><td>mon-portail-router-tp7-9</td><td>IA générative (Gemini) via le serveur, déploiement</td></tr>
 </table>
 
 <!-- ================================================================ -->
@@ -95,10 +95,10 @@
 <p>Tous les projets sont dans <code>C:\Users\KIRA\Desktop\MERN</code>. Les dépendances sont déjà installées (<code>node_modules</code>). Ouvrir un terminal dans le dossier du projet :</p>
 <table>
   <tr><th>Projet</th><th>Commande</th><th>Adresse</th></tr>
-  <tr><td>my-blog-api</td><td><code>npm run dev</code> (MongoDB doit tourner)</td><td>http://localhost:3000</td></tr>
-  <tr><td>mon-compteur-react</td><td><code>npm run dev</code></td><td>http://localhost:5173</td></tr>
-  <tr><td>mon-app-state</td><td><code>npm run dev</code></td><td>http://localhost:5173</td></tr>
-  <tr><td>mon-portail-router</td><td>Terminal 1 : <code>npm run server</code><br>Terminal 2 : <code>npm run dev</code></td><td>API : http://localhost:5000<br>Site : http://localhost:5173</td></tr>
+  <tr><td>my-blog-api-tp1-4</td><td><code>npm run dev</code> (MongoDB doit tourner)</td><td>http://localhost:3000</td></tr>
+  <tr><td>mon-compteur-react-tp5</td><td><code>npm run dev</code></td><td>http://localhost:5173</td></tr>
+  <tr><td>mon-app-state-tp6</td><td><code>npm run dev</code></td><td>http://localhost:5173</td></tr>
+  <tr><td>mon-portail-router-tp7-9</td><td>Terminal 1 : <code>npm run server</code><br>Terminal 2 : <code>npm run dev</code></td><td>API : http://localhost:5000<br>Site : http://localhost:5173</td></tr>
 </table>
 <div class="note"><b>Démonstration de l'API du blog :</b> serveur lancé, puis dans un second terminal <code>node tests/smoke.js</code>. Le script crée deux utilisateurs, un article, vérifie les accès refusés (401, 403) et affiche le résultat de 19 vérifications.</div>
 <div class="note"><b>Compte de test du portail :</b> <code>etudiant@polytecsousse.tn</code> / <code>mern2026</code>. Sans clé Gemini, l'IA répond en « mode démo » : c'est voulu.</div>
@@ -106,7 +106,7 @@
 
 <!-- ================================================================ -->
 <h2 class="section">3. TP 1 à 4 — API REST : Express, MongoDB, JWT</h2>
-<p><b>Projet :</b> <code>my-blog-api</code>. Une API de blog : utilisateurs, articles, authentification, rôles.</p>
+<p><b>Projet :</b> <code>my-blog-api-tp1-4</code>. Une API de blog : utilisateurs, articles, authentification, rôles.</p>
 
 <h3>3.1 TP 1 — JavaScript moderne (<code>exercices_js.js</code>)</h3>
 <pre><code>const { name, price } = products[0];                 // destructuring d'objet
@@ -213,7 +213,7 @@ return res.status(401).json({ message: 'Non autorisé, aucun token fourni' });</
 
 <!-- ================================================================ -->
 <h2 class="section">4. TP 5 — Hooks React : useState et useEffect</h2>
-<p><b>Projet :</b> <code>mon-compteur-react</code> (React 19 + Vite).</p>
+<p><b>Projet :</b> <code>mon-compteur-react-tp5</code> (React 19 + Vite).</p>
 <h3>4.1 Composants et props</h3>
 <pre><code>export default function Header({ titre, sousTitre }) {   // props déstructurées
   const dateDuJour = new Date().toLocaleDateString('fr-FR', {...});
@@ -267,7 +267,7 @@ useEffect(() =&gt; { localStorage.setItem('mon_compteur_historique', JSON.string
 
 <!-- ================================================================ -->
 <h2 class="section">5. TP 6 — État global : Context et Redux Toolkit</h2>
-<p><b>Projet :</b> <code>mon-app-state</code> — boutique « TechStore ».</p>
+<p><b>Projet :</b> <code>mon-app-state-tp6</code> — boutique « TechStore ».</p>
 <h3>5.1 Le problème : prop drilling</h3>
 <p>La Navbar affiche le nombre d'articles du panier, mais le panier est modifié dans ProductList. Sans état global, il faudrait remonter l'état dans App puis le transmettre par props à travers chaque niveau, y compris des composants qui ne s'en servent pas.</p>
 
@@ -326,7 +326,7 @@ const dispatch = useDispatch();  dispatch(addItem(product));</code></pre>
 
 <!-- ================================================================ -->
 <h2 class="section">6. TP 7 — React Router et Axios</h2>
-<p><b>Projet :</b> <code>mon-portail-router</code>. Front React (port 5173) + API Express (<code>server/</code>, port 5000).</p>
+<p><b>Projet :</b> <code>mon-portail-router-tp7-9</code>. Front React (port 5173) + API Express (<code>server/</code>, port 5000).</p>
 <h3>6.1 SPA et React Router</h3>
 <p>Une <b>Single Page Application</b> charge une seule page HTML ; ensuite JavaScript change le contenu affiché selon l'URL, sans recharger. React Router fait correspondre l'URL à un composant.</p>
 <pre><code>// main.jsx — une seule fois, à la racine

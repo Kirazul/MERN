@@ -26,9 +26,9 @@ Chaque projet se trouve sur sa propre branche.
 
 | Projet | Commandes | Adresse |
 |---|---|---|
-| my-blog-api | `npm install` · `cp .env.example .env` · `npm run dev` | http://localhost:3000 |
-| mon-compteur-react | `npm install` · `npm run dev` | http://localhost:5173 |
-| mon-app-state | `npm install` · `npm run dev` | http://localhost:5173 |
-| mon-portail-router | `npm install` · `npm run server` puis `npm run dev` | API :5000 · site :5173 |
+| my-blog-api-tp1-4 | `npm install` · `cp .env.example .env` · `npm run dev` | http://localhost:3000 |
+| mon-compteur-react-tp5 | `npm install` · `npm run dev` | http://localhost:5173 |
+| mon-app-state-tp6 | `npm install` · `npm run dev` | http://localhost:5173 |
+| mon-portail-router-tp7-9 | `npm install` · `npm run server` puis `npm run dev` | API :5000 · site :5173 |
 
-Prérequis : Node.js 18 ou plus ; MongoDB (local ou Atlas) pour `my-blog-api`.
+Prérequis : Node.js 18 ou plus ; MongoDB (local ou Atlas) pour `my-blog-api-tp1-4`.
