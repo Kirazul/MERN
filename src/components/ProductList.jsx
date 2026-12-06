@@ -1,42 +1,22 @@
+// ProductList.jsx — Catalogue des produits (TP6).
+// N'affiche que des données statiques ; n'écrit dans le store que via dispatch.
 
 import React from 'react';
 import { useDispatch } from 'react-redux';
 import { addItem } from '../redux/cartSlice';
 import { showToast } from '../redux/uiSlice';
-
-const PRODUCTS = [
-  {
-    id: 1,
-    name: 'Ecran UltraWide 4K 34"',
-    price: 850,
-    category: 'Affichage'
-  },
-  {
-    id: 2,
-    name: 'Clavier Mecanique RGB',
-    price: 180,
-    category: 'Peripherique'
-  },
-  {
-    id: 3,
-    name: 'Souris Sans Fil Ergonomique',
-    price: 95,
-    category: 'Accessoire'
-  },
-  {
-    id: 4,
-    name: 'Casque Haute Fidelite ANC',
-    price: 320,
-    category: 'Audio'
-  }
-];
+import { products } from '../data/products';
 
 export default function ProductList() {
+  // --- Redux ---
+  // [NOTION: useDispatch] (TP6) Récupère la fonction dispatch : seul moyen pour un composant de demander une modification du store.
   const dispatch = useDispatch();
 
+  // --- Rendu ---
   return (
     <div className="product-grid">
-      {PRODUCTS.map((product) => (
+      {/* [NOTION: key dans les listes] (TP6) map() génère une carte par produit ; key={product.id} unique et stable permet à React d'identifier chaque élément. */}
+      {products.map((product) => (
         <div key={product.id} className="product-card">
           <h4>{product.name}</h4>
 
@@ -44,8 +24,9 @@ export default function ProductList() {
 
           <button
             onClick={() => {
+              // [NOTION: Flux unidirectionnel] (TP6) Clic -> dispatch(action) -> reducer -> nouvel état dans le store -> useSelector re-rend Navbar/Cart.
               dispatch(addItem(product));
-              dispatch(showToast(`${product.name} ajouté au panier`)); // Défi 3
+              dispatch(showToast(`${product.name} ajouté au panier`)); // Défi 3 : déclenche le toast
             }}
           >
             + Ajouter
