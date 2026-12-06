@@ -1,3 +1,7 @@
+// =============================================================================
+// src/pages/Accueil.jsx -- Page d'accueil (TP7)
+// Role : route index "/" ; liens internes vers le catalogue et la publication.
+// =============================================================================
 import React from 'react';
 import { Link } from 'react-router-dom';
 
@@ -12,9 +16,11 @@ export default function Accueil() {
       </p>
 
       <div style={{ display: 'flex', justifyContent: 'center', gap: '14px' }}>
+        {/* [NOTION: Link vs a] (TP7) <Link> change l'URL via l'History API sans recharger la page ; un <a href> rechargerait tout (etat Redux en memoire perdu). */}
         <Link to="/articles" className="btn-primary">
           Explorer les Articles &rarr;
         </Link>
+        {/* /nouveau est une ProtectedRoute : un visiteur non connecte sera redirige vers /login */}
         <Link to="/nouveau" style={{ padding: '10px 18px', borderRadius: '8px', border: '1px solid #cbd5e1', textDecoration: 'none', color: '#0f172a', fontWeight: '600' }}>
           Publier un Travail
         </Link>

@@ -1,4 +1,11 @@
-import 'dotenv/config'; // Ligne 1 : charge GEMINI_API_KEY et JWT_SECRET depuis .env
+// =============================================================================
+// server/server.js -- Point d'entree de l'API Express (TP7 -> TP9)
+// Role : CORS + JSON, routes articles (CRUD en memoire), montage des routes auth (TP8)
+// et IA (TP9), sonde /api/health pour Render, connexion MongoDB Atlas optionnelle.
+// =============================================================================
+
+// [NOTION: Variables d'environnement] (TP9) dotenv charge .env dans process.env AVANT tout le reste : les secrets (JWT_SECRET, GEMINI_API_KEY, MONGO_URI) ne sont jamais ecrits dans le code.
+import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import mongoose from 'mongoose';
@@ -7,26 +14,35 @@ import aiRoutes from './routes/aiRoutes.js';
 import { protect } from './middleware/authMiddleware.js';
 
 const app = express();
+// [NOTION: Variables d'environnement] (TP9) Render impose son propre port via PORT ; 5000 en local.
 const PORT = process.env.PORT || 5000;
 
-// Render place l'API derriere un proxy : necessaire pour que express-rate-limit lise la vraie IP
+// ----------------------------------------------------------------------------
+// Middlewares globaux
+// ----------------------------------------------------------------------------
+
+// [NOTION: Trust proxy] (TP9) Sur Render l'API est derriere un reverse proxy : sans ce reglage req.ip serait l'IP du proxy et le rate limit bloquerait tout le monde d'un coup.
 app.set('trust proxy', 1);
 
-// 1. CORS dynamique : autorise localhost en dev + l'URL Vercel en production
+// [NOTION: CORS] (TP7) Le front (Vercel / localhost:5173) et l'API (Render / :5000) ont des origines differentes : le navigateur bloque l'appel sauf si l'API l'autorise explicitement.
+// Liste blanche lue dans CORS_ORIGINS (separees par des virgules) -> pas besoin de modifier le code entre dev et prod.
 const allowedOrigins = (process.env.CORS_ORIGINS || 'http://localhost:5173')
   .split(',').map((o) => o.trim());
 
 app.use(cors({
   origin: (origin, cb) => {
+    // !origin = appel sans navigateur (curl, Postman, sonde Render) -> autorise
     if (!origin || allowedOrigins.includes(origin)) return cb(null, true);
     cb(new Error('Origine bloquee par CORS_ORIGINS'));
   }
 }));
 
-// 2. Parser automatiquement le corps JSON des requetes POST
+// [NOTION: express.json] (TP7) Parse le corps JSON des requetes POST : sans lui req.body serait undefined.
 app.use(express.json());
 
-// Base d'articles initiale (simulant la collection MongoDB)
+// ----------------------------------------------------------------------------
+// Donnees : base d'articles en memoire (simule la collection MongoDB)
+// ----------------------------------------------------------------------------
 let articles = [
   {
     id: 1,
@@ -58,7 +74,10 @@ let articles = [
   }
 ];
 
-// Routes Auth & IA
+// ----------------------------------------------------------------------------
+// Montage des routeurs
+// ----------------------------------------------------------------------------
+// [NOTION: express.Router] (TP8) Chaque routeur est monte sous un prefixe : /api/auth (TP8), /api/ai (TP9 / BFF).
 app.use('/api/auth', authRoutes);
 app.use('/api/ai', aiRoutes);
 
@@ -84,10 +103,11 @@ app.get('/', (req, res) => {
   });
 });
 
-// Sonde de disponibilite verifiee par Render a chaque deploiement
+// [NOTION: Health check] (TP9) Sonde appelee par Render (healthCheckPath dans render.yaml) : 200 = instance saine ; expose l'etat Mongo.
 app.get('/api/health', (req, res) => {
   res.status(200).json({
     status: 'OK',
+    // [NOTION: Mongoose readyState] (TP9) 1 = connecte ; sans MONGO_URI on signale le mode "memory-demo".
     database: process.env.MONGO_URI
       ? (mongoose.connection.readyState === 1 ? 'connected' : 'connecting')
       : 'memory-demo',
@@ -95,12 +115,16 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-// GET /api/articles : Retourne la liste complete
+// ----------------------------------------------------------------------------
+// Routes articles (TP7 lecture, TP8 ecriture protegee)
+// ----------------------------------------------------------------------------
+
+// [NOTION: API REST GET] (TP7) GET /api/articles : liste complete, consommee par ArticleList.jsx via Axios.
 app.get('/api/articles', (req, res) => {
   res.status(200).json(articles);
 });
 
-// GET /api/articles/:id : Retourne un article par son identifiant
+// [NOTION: Parametre de route] (TP7) GET /api/articles/:id : req.params.id est une CHAINE -> parseInt avant de comparer a l'id numerique.
 app.get('/api/articles/:id', (req, res) => {
   const id = parseInt(req.params.id, 10);
   const article = articles.find((a) => a.id === id);
@@ -110,7 +134,7 @@ app.get('/api/articles/:id', (req, res) => {
   res.status(200).json(article);
 });
 
-// POST /api/articles : Ajoute un nouvel article (protegee par JWT)
+// [NOTION: protect] (TP8) POST /api/articles : le middleware protect s'execute AVANT le handler ; sans jeton valide -> 401 et le handler n'est jamais appele.
 app.post('/api/articles', protect, (req, res) => {
   const { titre, categorie, contenu, auteur } = req.body;
   if (!titre || !contenu) {
@@ -120,6 +144,7 @@ app.post('/api/articles', protect, (req, res) => {
     id: Date.now(),
     titre,
     categorie: categorie || 'Architecture',
+    // req.user vient du JWT decode par protect : l'auteur est celui du jeton, pas celui envoye par le client
     auteur: req.user?.name || auteur || 'Etudiant Polytechnique',
     contenu
   };
@@ -127,14 +152,31 @@ app.post('/api/articles', protect, (req, res) => {
   res.status(201).json(nouvelArticle);
 });
 
-// DELETE /api/articles/:id : Supprime un article (protegee par JWT)
+// [NOTION: Suppression article] (TP7) DELETE /api/articles/:id (defi 1 TP7) : retire l'article du tableau en memoire.
+// [NOTION: Controle de propriete] (TP8) Securite reelle cote serveur : seul l'auteur (req.user.name du JWT) ou un admin peut supprimer, sinon 403.
 app.delete('/api/articles/:id', protect, (req, res) => {
   const id = parseInt(req.params.id, 10);
+  const article = articles.find((a) => a.id === id);
+  if (!article) {
+    return res.status(404).json({ message: 'Article introuvable sur le serveur.' });
+  }
+  // [NOTION: RBAC] (TP8) Le role (signe dans le JWT) donne un droit supplementaire : role 'admin' -> peut supprimer n'importe quel article.
+  if (article.auteur !== req.user.name && req.user.role !== 'admin') {
+    return res.status(403).json({ message: 'Interdit : seul l auteur ou un admin peut supprimer cet article.' });
+  }
   articles = articles.filter((a) => a.id !== id);
   res.status(200).json({ message: 'Article supprime avec succes.', id });
 });
 
-// Route inconnue ou mauvaise methode (ex : GET /api/auth/login depuis la barre d'adresse)
+// Route inconnue ou mauvaise methode (ex : GET /api/auth/login depuis la barre d'adresse) -> 404 JSON
+// Gestionnaire d'erreurs (4 arguments) : une origine refusee par CORS donne un 403 JSON au lieu d'une page 500.
+app.use((err, req, res, next) => {
+  if (err.message === 'Origine bloquee par CORS_ORIGINS') {
+    return res.status(403).json({ message: err.message });
+  }
+  next(err);
+});
+
 app.use((req, res) => {
   res.status(404).json({
     message: `Route introuvable : ${req.method} ${req.path}. ` +
@@ -143,7 +185,11 @@ app.use((req, res) => {
   });
 });
 
-// Connexion a MongoDB Atlas (uniquement si MONGO_URI est defini, sinon mode memory-demo)
+// ----------------------------------------------------------------------------
+// Demarrage
+// ----------------------------------------------------------------------------
+
+// [NOTION: MongoDB Atlas] (TP9) mongoose.connect seulement si MONGO_URI existe : sinon l'API demarre quand meme en mode memoire (demo sans base).
 if (process.env.MONGO_URI) {
   mongoose.connect(process.env.MONGO_URI)
     .then(() => console.log('[MongoDB] Connexion a MongoDB Atlas reussie.'))

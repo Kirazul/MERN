@@ -1,3 +1,7 @@
+// =============================================================================
+// src/pages/Register.jsx -- Inscription (TP8, defi 3)
+// Role : POST /auth/register puis redirection vers /login avec l'email pre-rempli.
+// =============================================================================
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import api from '../services/api';
@@ -13,9 +17,9 @@ export default function Register() {
     e.preventDefault();
     try {
       setErreur('');
-      // 1. Envoie le nouveau compte a Express (mot de passe hache avec bcrypt cote serveur)
+      // [NOTION: Register] (TP8) Defi 3 : le mot de passe part en clair sur HTTPS et est hache avec bcrypt cote serveur (jamais stocke en clair).
       await api.post('/auth/register', { name, email, password });
-      // 2. Redirige vers /login pour se connecter avec ce nouveau compte
+      // [NOTION: useNavigate] (TP7) Redirection vers /login avec un "state" (email + message) lu par useLocation dans Login.jsx.
       navigate('/login', { state: { email, message: 'Compte cree ! Connectez-vous.' } });
     } catch (err) {
       setErreur(err.response?.data?.message || 'Erreur lors de l inscription.');

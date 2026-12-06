@@ -1,5 +1,8 @@
-# Blueprint Render : deploie l'API Express (Seance 9 - Phase C) sans saisie manuelle
+# =============================================================================
+# render.yaml -- Blueprint Render (TP9 - Phase C) : deploie l'API Express sans saisie manuelle
 # Render > New + > Blueprint > choisir ce depot > renseigner MONGO_URI et GEMINI_API_KEY > Apply
+# =============================================================================
+# [NOTION: render.yaml] (TP9) Infrastructure as code : le service web (build, start, sonde, variables) est decrit dans le depot, donc reproductible.
 services:
   - type: web
     name: mon-portail-router
@@ -8,7 +11,9 @@ services:
     region: frankfurt
     buildCommand: npm install
     startCommand: node server/server.js
+    # [NOTION: Health check] (TP9) Render appelle /api/health ; tant qu'il ne repond pas 200 le deploiement n'est pas considere comme reussi.
     healthCheckPath: /api/health
+    # [NOTION: Variables d'environnement] (TP9) Les secrets sont injectes dans process.env par Render, jamais commites dans le code.
     envVars:
       - key: MONGO_URI
         sync: false # demande a la creation (chaine mongodb+srv://... d'Atlas)
@@ -18,5 +23,6 @@ services:
         generateValue: true # Render genere un secret aleatoire
       - key: GEMINI_MODEL
         value: gemini-3.5-flash-lite
+      # [NOTION: CORS] (TP7) Liste blanche des origines autorisees : front local Vite + front Vercel.
       - key: CORS_ORIGINS
         value: http://localhost:5173,https://mon-portail-router-aziz.vercel.app

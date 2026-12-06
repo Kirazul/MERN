@@ -1,11 +1,18 @@
+// =============================================================================
+// src/pages/ArticleDetail.jsx -- Detail d'un article (TP7 + TP8 + TP9)
+// Role : lire :id dans l'URL et charger l'article (TP7), bouton Supprimer visible si connecte
+// (TP8), synthese Gemini en 3 points via le BFF (TP9).
+// =============================================================================
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import api from '../services/api';
 
 export default function ArticleDetail() {
-  const { id } = useParams(); // 1. Lit le segment :id dans l'URL (/articles/2 -> "2")
+  // [NOTION: useParams] (TP7) Lit le segment :id de l'URL (/articles/2 -> "2") ; c'est toujours une CHAINE (le serveur fait parseInt).
+  const { id } = useParams();
   const navigate = useNavigate();
+  // [NOTION: useSelector] (TP8) Utilisateur connecte, sert a afficher ou non le bouton Supprimer.
   const user = useSelector((state) => state.auth.user);
   const [article, setArticle] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -13,11 +20,18 @@ export default function ArticleDetail() {
   const [loadingAI, setLoadingAI] = useState(false);
   const [erreurAI, setErreurAI] = useState('');
 
+  // ----------------------------------------------------------------------------
+  // Chargement de l'article
+  // ----------------------------------------------------------------------------
+  // [NOTION: useEffect dependance id] (TP7) id dans le tableau de dependances : si l'URL passe de /articles/1 a /articles/2 sans demonter le composant, l'effet se relance.
   useEffect(() => {
     async function fetchOne() {
+      setLoading(true); // nouvel id -> on repasse en chargement
       try {
-        const res = await api.get(`/articles/${id}`); // 2. Requete GET ciblee
+        const res = await api.get(`/articles/${id}`); // Requete GET ciblee
         setArticle(res.data);
+      } catch {
+        setArticle(null); // 404 ou erreur reseau -> affichage "Article introuvable"
       } finally {
         setLoading(false);
       }
@@ -25,12 +39,17 @@ export default function ArticleDetail() {
     fetchOne();
   }, [id]);
 
+  // ----------------------------------------------------------------------------
+  // Synthese IA (TP9)
+  // ----------------------------------------------------------------------------
+  // [NOTION: BFF] (TP9) Le front appelle /api/ai/summarize sur NOTRE serveur, jamais Gemini directement (la cle reste cote serveur).
   const handleResumer = async () => {
     try {
       setErreurAI('');
       setLoadingAI(true);
       const res = await api.post('/ai/summarize', { titre: article.titre, contenu: article.contenu });
-      setSynthese(res.data); // { points: [string, string, string], tempsLecture: number }
+      // [NOTION: Sortie structuree JSON] (TP9) Reponse au format du schema : { points: [string, string, string], tempsLecture: number }.
+      setSynthese(res.data);
     } catch (err) {
       setErreurAI(err.response?.data?.message || 'Erreur lors de la synthese Gemini.');
     } finally {
@@ -38,20 +57,28 @@ export default function ArticleDetail() {
     }
   };
 
+  // ----------------------------------------------------------------------------
+  // Suppression
+  // ----------------------------------------------------------------------------
+  // [NOTION: Suppression article] (TP7) Defi 1 : DELETE /articles/:id (jeton ajoute par l'intercepteur) puis retour a la liste.
   const handleDelete = async () => {
     try {
       await api.delete(`/articles/${id}`);
+      // [NOTION: useNavigate] (TP7) Redirection programmatique apres une action (pas un clic sur un lien).
       navigate('/articles');
     } catch (err) {
+      // 403 si on n'est ni l'auteur ni admin (controle de propriete cote serveur)
       setErreurAI(err.response?.data?.message || 'Erreur lors de la suppression.');
     }
   };
 
+  // [NOTION: Etats loading/error] (TP7) Gardes d'affichage avant d'acceder a article.titre.
   if (loading) return <p>Chargement...</p>;
   if (!article) return <p>Article introuvable.</p>;
 
   return (
     <article style={{ background: 'white', padding: '24px', borderRadius: '12px', border: '1px solid #e2e8f0' }}>
+      {/* [NOTION: Link vs a] (TP7) Retour a la liste sans recharger la page. */}
       <Link to="/articles" style={{ display: 'inline-block', marginBottom: '12px' }}>&larr; Retour a la liste</Link>
       <div>
         <span className="badge">{article.categorie}</span>
@@ -87,7 +114,8 @@ export default function ArticleDetail() {
       </div>
 
       <p style={{ lineHeight: 1.7, marginTop: '16px' }}>{article.contenu}</p>
-      {user && (
+      {/* [NOTION: Bouton conditionnel] (TP8) Defi 1 : Supprimer n'apparait que pour l'auteur de l'article ou un admin (UX) ; le serveur verifie quand meme JWT + propriete. */}
+      {user && (user.role === 'admin' || user.name === article.auteur) && (
         <button
           type="button"
           onClick={handleDelete}

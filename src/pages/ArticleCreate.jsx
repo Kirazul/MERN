@@ -1,3 +1,8 @@
+// =============================================================================
+// src/pages/ArticleCreate.jsx -- Formulaire de publication (TP7 + TP8 + TP9)
+// Role : POST d'un article (route protegee, TP8) et generation d'un brouillon
+// par Gemini via le BFF avec choix du ton (TP9).
+// =============================================================================
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
@@ -11,31 +16,39 @@ export default function ArticleCreate() {
   const [erreur, setErreur] = useState('');
   const navigate = useNavigate();
 
+  // ----------------------------------------------------------------------------
+  // Publication de l'article
+  // ----------------------------------------------------------------------------
   const handleSubmit = async (e) => {
-    e.preventDefault(); // Empeche le rechargement HTML du formulaire
+    e.preventDefault(); // Empeche le rechargement HTML du formulaire (on reste dans la SPA)
     if (!titre.trim() || !contenu.trim()) {
       return setErreur('Le titre et le contenu sont obligatoires.');
     }
     try {
       setErreur('');
-      // 1. Envoie le nouvel article au serveur Express via POST
+      // POST vers Express ; le JWT est ajoute par l'intercepteur, le serveur le verifie avec protect
       await api.post('/articles', { titre, categorie, contenu });
-      // 2. Redirige instantanement vers la liste (qui rechargera les articles via GET)
+      // [NOTION: useNavigate] (TP7) navigate('/articles') : redirection programmatique apres succes (la liste rechargera via GET).
       navigate('/articles');
     } catch (err) {
       setErreur(err.response?.data?.message || 'Erreur lors de la publication.');
     }
   };
 
+  // ----------------------------------------------------------------------------
+  // Brouillon IA (TP9)
+  // ----------------------------------------------------------------------------
   const handleGenererIA = async () => {
     if (!titre.trim()) return setErreur('Saisissez d abord un titre.');
     try {
       setErreur('');
       setLoadingAI(true);
-      // L'intercepteur Axios (Seance 8) lit store.getState().auth.token automatiquement !
+      // [NOTION: BFF] (TP9) Appel a NOTRE route /api/ai/draft (JWT + rate limit) ; jamais d'appel direct a Gemini depuis le navigateur.
+      // [NOTION: Intercepteur Axios] (TP8) Aucun header ecrit ici : l'intercepteur lit store.getState().auth.token automatiquement.
       const res = await api.post('/ai/draft', { titre, ton });
       setContenu(res.data.brouillon);
     } catch (err) {
+      // Affiche le message du serveur : 400 (ton invalide), 401, 429 (rate limit) ou 502 (Gemini)
       setErreur(err.response?.data?.message || 'Erreur assistant Gemini.');
     } finally {
       setLoadingAI(false);
@@ -72,6 +85,7 @@ export default function ArticleCreate() {
           </div>
           <div style={{ flex: 1 }}>
             <label style={{ display: 'block', marginBottom: '6px', fontWeight: '600' }}>Ton (IA)</label>
+            {/* [NOTION: Liste blanche du ton] (TP9) Memes valeurs que TONS cote serveur ; le serveur revalide quand meme (400) car le client est modifiable. */}
             <select
               value={ton}
               onChange={(e) => setTon(e.target.value)}

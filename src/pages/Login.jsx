@@ -1,3 +1,8 @@
+// =============================================================================
+// src/pages/Login.jsx -- Connexion (TP8)
+// Role : POST /auth/login, puis stocker { token, user } dans Redux via loginSuccess.
+// Pre-remplit l'email si on arrive depuis Register (location.state).
+// =============================================================================
 import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
@@ -5,6 +10,7 @@ import api from '../services/api';
 import { loginSuccess } from '../redux/authSlice';
 
 export default function Login() {
+  // useLocation : recupere le state transmis par navigate('/login', { state }) depuis Register
   const location = useLocation();
   const [email, setEmail] = useState(location.state?.email || 'etudiant@polytecsousse.tn');
   const [password, setPassword] = useState(location.state?.email ? '' : 'mern2026');
@@ -17,10 +23,11 @@ export default function Login() {
     try {
       setErreur('');
       const res = await api.post('/auth/login', { email, password });
-      // Envoie { token, user } au reducer authSlice (visible dans Redux DevTools !)
+      // [NOTION: Login dispatch] (TP8) Envoie { token, user } au reducer loginSuccess (visible dans Redux DevTools) : store + localStorage mis a jour.
       dispatch(loginSuccess({ token: res.data.token, user: res.data.user }));
       navigate('/articles');
     } catch (err) {
+      // 401 sur /auth/ : l'intercepteur ne deconnecte pas, on affiche juste le message
       setErreur(err.response?.data?.message || 'Identifiants invalides.');
     }
   };

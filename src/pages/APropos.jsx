@@ -1,11 +1,16 @@
+// =============================================================================
+// src/pages/APropos.jsx -- Page statique "A propos" (TP7)
+// Role : resume les notions de routage illustrees par le portail.
+// =============================================================================
 import React from 'react';
 
+// [NOTION: SPA vs MPA] (TP7) Page servie sans requete serveur : React Router l'affiche dans l'Outlet, sans recharger index.html.
 export default function APropos() {
   return (
     <div style={{ maxWidth: '750px', margin: '0 auto', background: 'white', padding: '30px', borderRadius: '12px', border: '1px solid #e2e8f0' }}>
       <h2 style={{ fontSize: '1.8rem', fontWeight: 'bold', marginBottom: '14px' }}>À Propos du Module MERN</h2>
       <p style={{ lineHeight: 1.6, color: '#334155', marginBottom: '16px' }}>
-        Ce portail illustre l'architecture complète d'une <strong>Single Page Application (SPA)</strong> développée avec <strong>React 19</strong>, <strong>Vite</strong> et <strong>React Router v6</strong>.
+        Ce portail illustre l'architecture complète d'une <strong>Single Page Application (SPA)</strong> développée avec <strong>React 18</strong>, <strong>Vite</strong> et <strong>React Router v6</strong>.
       </p>
       <ul style={{ paddingLeft: '20px', lineHeight: 1.8, color: '#475569' }}>
         <li>Navigation déclarative via <code>&lt;Link&gt;</code> et <code>&lt;NavLink&gt;</code>.</li>

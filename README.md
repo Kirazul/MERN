@@ -95,7 +95,7 @@ npm run dev                # http://localhost:5173
 | `CORS_ORIGINS` | Non | Origines autorisées, séparées par des virgules |
 | `VITE_API_URL` | Non | URL de l'API pour le front-end (`http://localhost:5000/api` par défaut) |
 
-**Compte de test :** `etudiant@polytecsousse.tn` / `mern2026`
+**Compte de test :** `etudiant@polytecsousse.tn` / `mern2026` (rôle `admin` : peut supprimer tous les articles ; un compte créé via `/register` a le rôle `author` et ne supprime que ses propres articles)
 
 > Les articles et les comptes créés sont stockés en mémoire : ils sont réinitialisés au redémarrage du serveur.
 
@@ -109,6 +109,7 @@ npm run dev                # http://localhost:5173
 | `/articles` | Liste + filtre par catégorie | Public |
 | `/articles/:id` | Détail, résumé IA, suppression | Public (suppression si connecté) |
 | `/nouveau` | Création + brouillon IA | Protégé (`ProtectedRoute`) |
+| `/a-propos` | Présentation du module | Public |
 | `/login`, `/register` | Authentification | Public |
 | `*` | Page 404 | — |
 
@@ -120,7 +121,7 @@ npm run dev                # http://localhost:5173
 | GET | `/api/articles` | Public | Liste des articles |
 | GET | `/api/articles/:id` | Public | Un article (404 sinon) |
 | POST | `/api/articles` | JWT | Crée un article ; auteur = nom dans le jeton |
-| DELETE | `/api/articles/:id` | JWT | Supprime un article |
+| DELETE | `/api/articles/:id` | JWT | Supprime un article : **auteur ou admin**, sinon 403 ; 404 si absent |
 | POST | `/api/auth/register` | Public | Crée un compte (mot de passe ≥ 6 caractères) |
 | POST | `/api/auth/login` | Public | Retourne `{ token, user }` (jeton valable 2 h) |
 | POST | `/api/ai/draft` | JWT, 10 req/min | Brouillon : `{ titre, ton }` → `{ brouillon }` |

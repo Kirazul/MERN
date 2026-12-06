@@ -1,3 +1,7 @@
+// =============================================================================
+// src/components/Footer.jsx -- Pied de page (TP7)
+// Role : composant de presentation affiche par RootLayout sous chaque page.
+// =============================================================================
 import React from 'react';
 
 export default function Footer() {

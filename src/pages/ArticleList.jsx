@@ -1,15 +1,20 @@
+// =============================================================================
+// src/pages/ArticleList.jsx -- Catalogue des articles (TP7)
+// Role : charger les articles depuis l'API Express (Axios + useEffect),
+// gerer chargement / erreur, filtrer par categorie en memoire (defi 2).
+// =============================================================================
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../services/api';
 
 export default function ArticleList() {
-  // 1. Declarer le triptyque d'etat (toujours initialiser articles avec [])
+  // [NOTION: Etats loading/error] (TP7) Triptyque donnees / chargement / erreur ; articles initialise a [] pour que .map() ne plante jamais.
   const [articles, setArticles] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [categorieActive, setCategorieActive] = useState('Tous');
 
-  // 2. Declencher la requete HTTP GET au montage du composant ([] = 1 seule fois)
+  // [NOTION: useEffect fetch] (TP7) Requete GET au montage ([] = une seule fois) ; fonction async DEFINIE A L'INTERIEUR car le callback de useEffect ne peut pas etre async (il doit retourner rien ou un cleanup, pas une Promise).
   useEffect(() => {
     async function fetchArticles() {
       try {
@@ -25,16 +30,17 @@ export default function ArticleList() {
     fetchArticles();
   }, []);
 
-  // 3. Gardes d'affichage avant de parcourir articles.map()
+  // [NOTION: Etats loading/error] (TP7) Gardes d'affichage avant de parcourir articles.map().
   if (loading) return <p>Chargement des articles depuis Express...</p>;
   if (error) return <div style={{ color: 'red' }}>Erreur : {error}</div>;
 
-  const categories = ['Tous', 'Architecture', 'Front-End', 'Back-End'];
+  // [NOTION: Filtre par categorie] (TP7) Defi 2 : filtrage en memoire sur les donnees deja chargees -> aucune nouvelle requete HTTP a chaque clic.
+  const categories = ['Tous', 'Architecture', 'Cybersecurite', 'Front-End', 'Back-End'];
   const articlesFiltres = categorieActive === 'Tous'
     ? articles
     : articles.filter((article) => article.categorie === categorieActive);
 
-  // 4. Affichage nominal une fois les donnees recues
+  // Affichage nominal une fois les donnees recues
   return (
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '20px' }}>
@@ -59,7 +65,7 @@ export default function ArticleList() {
             <span className="badge">{article.categorie}</span>
             <h3>{article.titre}</h3>
             <p>{article.contenu}</p>
-            {/* Lien dynamique vers la route /articles/:id */}
+            {/* [NOTION: Link vs a] (TP7) Lien dynamique vers la route /articles/:id, sans rechargement de page. */}
             <Link to={`/articles/${article.id}`}>Lire le detail &rarr;</Link>
           </div>
         ))}
