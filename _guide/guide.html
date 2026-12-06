@@ -83,7 +83,7 @@
   <tr><td>mon-app-state-tp6</td><td><code>npm run dev</code></td><td>localhost:5173</td></tr>
   <tr><td>mon-portail-router-tp7-9</td><td><code>npm run server</code> puis, dans un 2<sup>e</sup> terminal, <code>npm run dev</code></td><td>API :5000, site :5173</td></tr>
 </table>
-<p class="small">Compte de test du portail : <code>etudiant@polytecsousse.tn</code> / <code>mern2026</code>. Le test du blog API vérifie 19 cas (201, 400, 401, 403, 404, 409).</p>
+<p class="small">Compte de test du portail : <code>etudiant@polytecsousse.tn</code> / <code>mern2026</code>. Le test du blog API vérifie 34 cas (201, 400, 401, 403, 404, 409), dont les exercices de S3 et S4. Dans chaque projet, cherche <code>[NOTION:</code> dans le code (Ctrl+Shift+F dans VS Code) ou ouvre <code>NOTIONS.md</code> : chaque notion du cours y est repérée avec son fichier et sa ligne.</p>
 
 <!-- ========================= TP 1 ========================= -->
 <div class="tp">
@@ -278,6 +278,20 @@ const getArticleById = async (req, res) =&gt; {
   }
 };</code></pre>
 <p class="explain"><code>populate('author', 'name email')</code> remplace l'ObjectId stocké par le document User, en ne gardant que deux champs. <code>ValidationError</code> (règle du schéma non respectée) et <code>CastError</code> (id mal formé) donnent un 400 ; le reste un 500.</p>
+<h3>Exercices de l'énoncé S3</h3>
+<pre><code>// userModel.js : Exercice 1, validation par le schéma
+bio:   { type: String, maxlength: [200, 'La bio ne doit pas depasser 200 caracteres'] },
+phone: { type: String, match: [/^\d{8}$/, 'Le telephone doit contenir exactement 8 chiffres'] }
+
+// userController.js : Exercice 1, intégrité référentielle (DELETE /api/users/:id, admin)
+const hasArticles = await Article.findOne({ author: req.params.id });
+if (hasArticles) return res.status(400).json({ message: 'Impossible de supprimer un utilisateur ayant des articles publiés' });
+await User.findByIdAndDelete(req.params.id);   // 404 si absent
+
+// userController.js : Exercice 2, getUserById + CastError
+const user = await User.findById(req.params.id).select('-password');
+// catch : err.name === 'CastError' → 400</code></pre>
+<p class="explain">MongoDB ne vérifie pas les références : sans ce contrôle, supprimer un auteur laisserait des articles pointant vers un utilisateur inexistant (<code>populate</code> renverrait <code>null</code>). On refuse donc la suppression tant qu'il a des articles.</p>
 <div class="warn"><b>Piège :</b> <code>unique: true</code> n'est pas un validateur, c'est un index. C'est pourquoi l'inscription vérifie d'abord <code>User.findOne({ email })</code> pour renvoyer un 409 propre. Et <code>/my-articles</code> est déclaré <b>avant</b> <code>/:id</code> dans le routeur, sinon « my-articles » serait pris pour un identifiant.</div>
 
 <h3>Questions possibles</h3>
@@ -527,7 +541,10 @@ clic → dispatch({ type: 'cart/addItem', payload: produit }) → reducer → no
 <pre><code>// Défi 1 (★) — panier persistant : cartSlice.js
 const initialState = { items: JSON.parse(localStorage.getItem('techstore_cart')) || [], ... };
 recalculateTotals(initialState);                                   // totaux corrects dès le F5
-// dans recalculateTotals : localStorage.setItem('techstore_cart', JSON.stringify(state.items));
+// store.js : la sauvegarde est faite HORS des reducers, pour qu'ils restent purs
+store.subscribe(() =&gt; {
+  localStorage.setItem('techstore_cart', JSON.stringify(store.getState().cart.items));
+});
 
 // Défi 2 (★★) — code promo
 applyPromoCode: (state, action) =&gt; {
@@ -548,6 +565,7 @@ useEffect(() =&gt; {
   const timer = setTimeout(() =&gt; dispatch(hideToast()), 3000);
   return () =&gt; clearTimeout(timer);                                // un nouveau clic relance 3 s
 }, [visible, message, dispatch]);</code></pre>
+<div class="qa"><b>Ton reducer est-il pur ?</b>Oui : il ne fait que calculer le nouvel état. L'écriture dans localStorage est un effet de bord, donc elle est faite dans <code>store.subscribe</code> (appelé après chaque action), pas dans le reducer. Et le toast utilise un compteur <code>id</code> dans uiSlice : cliquer deux fois sur le même produit relance bien un délai complet de 3 s.</div>
 <p class="explain">La lecture de <code>localStorage</code> se fait une fois au chargement du module, l'écriture dans <code>recalculateTotals</code>. Le délai du toast est un effet de bord : il vit dans un <code>useEffect</code> du composant, pas dans le reducer. Le slice séparé <code>ui</code> montre qu'un store regroupe plusieurs domaines indépendants.</p>
 <p class="explain">Démonstration : 1 écran (850) + 2 claviers (2 × 180) → badge 3, total 1210 DT ; code <code>POLY2027</code> → <b>968 DT</b> en vert ; une notification verte à chaque ajout ; F5 → panier, badge et thème conservés.</p>
 
@@ -715,7 +733,13 @@ return children;</code></pre>
 <pre><code>// server/routes/authRoutes.js (extrait) + server.js
 const token = jwt.sign({ id: user.id, name: user.name, role: user.role }, JWT_SECRET, { expiresIn: '2h' });
 app.post('/api/articles', protect, (req, res) =&gt; { ... auteur: req.user?.name ... });
-app.delete('/api/articles/:id', protect, ...);</code></pre>
+app.delete('/api/articles/:id', protect, (req, res) =&gt; {
+  const article = articles.find((a) =&gt; a.id === id);          // 404 si absent
+  if (article.auteur !== req.user.name &amp;&amp; req.user.role !== 'admin')
+    return res.status(403).json({ message: '...' });           // ni auteur ni admin
+  ...
+});</code></pre>
+<p class="explain">Même règle de propriété qu'au TP 4 : on supprime son propre article, ou n'importe lequel si on est admin. Le compte de démo est <code>admin</code> ; un compte créé par <code>/register</code> est <code>author</code>.</p>
 <p class="explain">Parcours complet : formulaire → <code>POST /auth/login</code> → <code>bcrypt.compare</code> → jeton signé → <code>loginSuccess</code> (Redux + localStorage) → chaque requête porte <code>Bearer</code> → <code>protect</code> vérifie → si le jeton expire, 401 → <code>logout()</code> → /login.</p>
 <div class="warn"><b>Point clé :</b> ProtectedRoute et les boutons cachés ne sont que du confort d'interface. La sécurité réelle est sur le serveur : sans jeton valide, <code>POST /api/articles</code> renvoie 401 même appelé directement avec curl. Dans ce projet, articles et comptes sont en mémoire : ils sont réinitialisés au redémarrage du serveur.</div>
 
