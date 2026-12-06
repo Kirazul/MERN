@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Guide de révision MERN — TP 1 à 9</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+  :root { --ink:#1b2430; --muted:#5b6675; --line:#d9dee5; --accent:#1f4e79; --soft:#f3f6f9; --warn:#8a5a00; --warnbg:#fff6e0; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Calibri, Arial, sans-serif; color: var(--ink); font-size: 10.3pt; line-height: 1.5; margin: 0; }
+  h1 { font-size: 24pt; color: var(--accent); margin: 0 0 4pt; letter-spacing: -.3pt; }
+  h2 { font-size: 15pt; color: var(--accent); border-bottom: 1.5pt solid var(--accent); padding-bottom: 3pt; margin: 22pt 0 8pt; page-break-after: avoid; }
+  h3 { font-size: 11.5pt; margin: 14pt 0 4pt; page-break-after: avoid; }
+  p { margin: 4pt 0 6pt; }
+  ul, ol { margin: 3pt 0 7pt; padding-left: 16pt; }
+  li { margin: 1.5pt 0; }
+  code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 9pt; background: var(--soft); padding: 0 2.5pt; border-radius: 2pt; }
+  pre { font-family: Consolas, "Cascadia Mono", monospace; font-size: 8.6pt; background: var(--soft); border: .6pt solid var(--line); border-left: 2.5pt solid var(--accent); padding: 6pt 8pt; margin: 5pt 0 8pt; white-space: pre-wrap; page-break-inside: avoid; line-height: 1.4; }
+  pre code { background: none; padding: 0; }
+  table { border-collapse: collapse; width: 100%; margin: 5pt 0 9pt; font-size: 9.3pt; page-break-inside: avoid; }
+  th, td { border: .6pt solid var(--line); padding: 3.5pt 6pt; text-align: left; vertical-align: top; }
+  th { background: var(--soft); font-weight: 600; }
+  .cover { height: 245mm; display: flex; flex-direction: column; justify-content: center; page-break-after: always; }
+  .cover .sub { font-size: 13pt; color: var(--muted); margin-bottom: 26pt; }
+  .cover table { width: 70%; font-size: 10.5pt; }
+  .cover td:first-child { width: 32%; color: var(--muted); }
+  .toc { page-break-after: always; }
+  .toc ol { font-size: 11pt; line-height: 1.9; }
+  .note { background: var(--soft); border-left: 2.5pt solid var(--accent); padding: 5pt 9pt; margin: 6pt 0 9pt; page-break-inside: avoid; }
+  .warn { background: var(--warnbg); border-left: 2.5pt solid var(--warn); padding: 5pt 9pt; margin: 6pt 0 9pt; page-break-inside: avoid; }
+  .qa { margin: 0 0 7pt; page-break-inside: avoid; }
+  .qa b { display: block; color: var(--accent); }
+  .section { page-break-before: always; }
+  .small { font-size: 9pt; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <h1>Guide de révision MERN</h1>
+  <div class="sub">MongoDB · Express · React · Node.js — TP 1 à 9</div>
+  <table>
+    <tr><td>Étudiant</td><td>Mohamed Aziz Mansour</td></tr>
+    <tr><td>Établissement</td><td>École Polytechnique de Sousse</td></tr>
+    <tr><td>Année</td><td>2026-2027</td></tr>
+    <tr><td>Projets</td><td>my-blog-api · mon-compteur-react · mon-app-state · mon-portail-router</td></tr>
+  </table>
+  <p class="small" style="margin-top:30pt">Ce document explique chaque TP : ce qui a été construit, comment le code fonctionne, comment le lancer, et les questions que l'enseignant peut poser.</p>
+</div>
+
+<div class="toc">
+  <h2>Sommaire</h2>
+  <ol>
+    <li>Vue d'ensemble de la stack MERN</li>
+    <li>Démarrer les projets le jour de la présentation</li>
+    <li>TP 1 à 4 — API REST : Express, MongoDB, JWT (<code>my-blog-api</code>)</li>
+    <li>TP 5 — Hooks React : useState et useEffect (<code>mon-compteur-react</code>)</li>
+    <li>TP 6 — État global : Context et Redux Toolkit (<code>mon-app-state</code>)</li>
+    <li>TP 7 — React Router et Axios (<code>mon-portail-router</code>)</li>
+    <li>TP 8 — Authentification JWT côté client</li>
+    <li>TP 9 — IA générative avec Gemini et déploiement</li>
+    <li>Questions probables de l'enseignant, avec réponses</li>
+    <li>Glossaire et codes HTTP</li>
+  </ol>
+</div>
+
+<!-- ================================================================ -->
+<h2>1. Vue d'ensemble de la stack MERN</h2>
+<table>
+  <tr><th>Lettre</th><th>Technologie</th><th>Rôle</th><th>Où dans les TP</th></tr>
+  <tr><td>M</td><td>MongoDB</td><td>Base NoSQL orientée documents (JSON/BSON), collections au lieu de tables</td><td>my-blog-api (Mongoose)</td></tr>
+  <tr><td>E</td><td>Express</td><td>Framework HTTP pour Node : routes, middlewares, réponses JSON</td><td>my-blog-api, server/ du portail</td></tr>
+  <tr><td>R</td><td>React</td><td>Bibliothèque d'interfaces par composants, rendu dans le navigateur</td><td>TP 5 à 9</td></tr>
+  <tr><td>N</td><td>Node.js</td><td>Moteur JavaScript côté serveur (V8), non bloquant</td><td>Toutes les API</td></tr>
+</table>
+<p>L'intérêt : <b>un seul langage (JavaScript) de bout en bout</b> et le même format de données partout — JSON dans le navigateur, dans le corps des requêtes HTTP et dans MongoDB.</p>
+<pre>Navigateur (React)  ──HTTP + JSON──►  Express (Node.js)  ──Mongoose──►  MongoDB
+       ◄────────────── réponse JSON ──────────────┘</pre>
+<h3>Progression des TP</h3>
+<table>
+  <tr><th>TP</th><th>Projet</th><th>Notion centrale</th></tr>
+  <tr><td>1</td><td>my-blog-api / exercices_js.js</td><td>JavaScript moderne : destructuring, <code>find</code>, <code>filter</code>, fonctions fléchées</td></tr>
+  <tr><td>2</td><td>my-blog-api</td><td>Serveur Express minimal, routes, JSON</td></tr>
+  <tr><td>3</td><td>my-blog-api</td><td>MongoDB + Mongoose : schémas, modèles, CRUD, <code>populate</code></td></tr>
+  <tr><td>4</td><td>my-blog-api</td><td>Sécurité : bcrypt, JWT, middleware <code>protect</code>, rôles</td></tr>
+  <tr><td>5</td><td>mon-compteur-react</td><td>Composants, props, <code>useState</code>, <code>useEffect</code>, nettoyage</td></tr>
+  <tr><td>6</td><td>mon-app-state</td><td>État global : Context API et Redux Toolkit</td></tr>
+  <tr><td>7</td><td>mon-portail-router</td><td>SPA avec React Router, Axios, CORS</td></tr>
+  <tr><td>8</td><td>mon-portail-router</td><td>Auth JWT côté client : Redux, intercepteurs, routes protégées</td></tr>
+  <tr><td>9</td><td>mon-portail-router</td><td>IA générative (Gemini) via le serveur, déploiement</td></tr>
+</table>
+
+<!-- ================================================================ -->
+<h2>2. Démarrer les projets le jour de la présentation</h2>
+<p>Tous les projets sont dans <code>C:\Users\KIRA\Desktop\MERN</code>. Les dépendances sont déjà installées (<code>node_modules</code>). Ouvrir un terminal dans le dossier du projet :</p>
+<table>
+  <tr><th>Projet</th><th>Commande</th><th>Adresse</th></tr>
+  <tr><td>my-blog-api</td><td><code>npm run dev</code> (MongoDB doit tourner)</td><td>http://localhost:3000</td></tr>
+  <tr><td>mon-compteur-react</td><td><code>npm run dev</code></td><td>http://localhost:5173</td></tr>
+  <tr><td>mon-app-state</td><td><code>npm run dev</code></td><td>http://localhost:5173</td></tr>
+  <tr><td>mon-portail-router</td><td>Terminal 1 : <code>npm run server</code><br>Terminal 2 : <code>npm run dev</code></td><td>API : http://localhost:5000<br>Site : http://localhost:5173</td></tr>
+</table>
+<div class="note"><b>Démonstration de l'API du blog :</b> serveur lancé, puis dans un second terminal <code>node tests/smoke.js</code>. Le script crée deux utilisateurs, un article, vérifie les accès refusés (401, 403) et affiche le résultat de 19 vérifications.</div>
+<div class="note"><b>Compte de test du portail :</b> <code>etudiant@polytecsousse.tn</code> / <code>mern2026</code>. Sans clé Gemini, l'IA répond en « mode démo » : c'est voulu.</div>
+<p>Deux applications Vite utilisent le même port 5173 : en lancer une seule à la fois (ou Vite choisit automatiquement 5174).</p>
+
+<!-- ================================================================ -->
+<h2 class="section">3. TP 1 à 4 — API REST : Express, MongoDB, JWT</h2>
+<p><b>Projet :</b> <code>my-blog-api</code>. Une API de blog : utilisateurs, articles, authentification, rôles.</p>
+
+<h3>3.1 TP 1 — JavaScript moderne (<code>exercices_js.js</code>)</h3>
+<pre><code>const { name, price } = products[0];                 // destructuring d'objet
+const mouse = products.find(p =&gt; p.name === 'Mouse');  // 1er élément qui vérifie la condition (ou undefined)
+const cheap = products.filter(p =&gt; p.price &lt; 100);    // nouveau tableau de tous les éléments qui la vérifient
+const withDiscount = price =&gt; price * 0.9;            // fonction fléchée, retour implicite</code></pre>
+<p><code>find</code> renvoie <b>un élément</b>, <code>filter</code> renvoie <b>un tableau</b>, <code>map</code> renvoie un tableau transformé de même longueur. Aucune des trois ne modifie le tableau d'origine.</p>
+
+<h3>3.2 TP 2 — Le serveur Express (<code>server.js</code>)</h3>
+<pre><code>const app = express();
+app.use(express.json());                 // middleware : lit le corps JSON → req.body
+app.use('/api/auth', authRoutes);        // monte un routeur sous un préfixe
+app.use('/api/articles', articleRoutes);
+app.use('/api/users', userRoutes);
+app.get('/', (req, res) =&gt; res.send('Bienvenue...'));
+
+(async () =&gt; {                           // on se connecte à la base AVANT d'écouter
+  await connectDB(process.env.MONGODB_URI);
+  app.listen(PORT, ...);
+})();</code></pre>
+<ul>
+  <li><b>Middleware</b> : fonction <code>(req, res, next)</code> exécutée entre la réception de la requête et la réponse. Elle peut répondre elle-même ou appeler <code>next()</code> pour passer la main.</li>
+  <li><b>Router</b> (<code>express.Router()</code>) : regroupe les routes d'une ressource dans un fichier séparé.</li>
+  <li><b>dotenv</b> : charge le fichier <code>.env</code> dans <code>process.env</code>. Les secrets ne sont jamais écrits dans le code ni envoyés sur Git (<code>.gitignore</code>).</li>
+  <li><code>node --watch</code> (script <code>dev</code>) : redémarre le serveur à chaque modification de fichier.</li>
+  <li>La ligne <code>dns.setServers(['8.8.8.8'])</code> force un DNS public : utile quand le DNS du réseau ne sait pas résoudre les enregistrements SRV de <code>mongodb+srv://</code> (Atlas).</li>
+</ul>
+
+<h3>3.3 Architecture MVC</h3>
+<pre>routers/       URL + méthode HTTP  →  quelle fonction appeler (+ quels middlewares)
+controllers/   logique métier : lire req, interroger le modèle, répondre
+src/models/    schémas Mongoose : forme et règles des données
+src/middleware/ protect (JWT) et adminOnly (rôle)</pre>
+<p>Séparer ces couches rend le code lisible, testable et réutilisable : une même fonction de contrôleur peut servir plusieurs routes.</p>
+
+<h3>3.4 TP 3 — MongoDB et Mongoose</h3>
+<pre><code>const articleSchema = new mongoose.Schema({
+  title:   { type: String, required: [true, 'Le titre est obligatoire'], trim: true },
+  content: { type: String, required: true },
+  author:  { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true }
+}, { timestamps: true });          // ajoute createdAt et updatedAt automatiquement
+module.exports = mongoose.model('Article', articleSchema);   // collection "articles"</code></pre>
+<table>
+  <tr><th>Notion</th><th>Explication</th></tr>
+  <tr><td>Schéma</td><td>Décrit les champs, types et validations. MongoDB lui-même n'impose pas de structure ; Mongoose l'ajoute côté application.</td></tr>
+  <tr><td>Modèle</td><td>Classe créée à partir du schéma, qui offre <code>find</code>, <code>findById</code>, <code>create</code>, <code>findByIdAndDelete</code>…</td></tr>
+  <tr><td>Validateurs</td><td><code>required</code>, <code>unique</code>, <code>minlength</code>, <code>min</code>, <code>enum</code>, <code>match</code> (regex de l'email), <code>lowercase</code>, <code>trim</code>.</td></tr>
+  <tr><td><code>ObjectId</code> + <code>ref</code></td><td>L'article stocke seulement l'identifiant de l'auteur (référence, comme une clé étrangère).</td></tr>
+  <tr><td><code>populate('author', 'name email')</code></td><td>Remplace l'identifiant par le document User, en ne gardant que <code>name</code> et <code>email</code>.</td></tr>
+  <tr><td><code>unique: true</code></td><td>Crée un index unique (ce n'est pas un validateur) ; d'où la vérification manuelle <code>findOne({ email })</code> → 409.</td></tr>
+  <tr><td><code>ValidationError</code> / <code>CastError</code></td><td>Données invalides → 400 ; identifiant qui n'a pas le format ObjectId (24 caractères hexadécimaux) → 400.</td></tr>
+</table>
+<p>Chaque contrôleur est une fonction <code>async</code> entourée d'un <code>try/catch</code> : toute requête à la base est asynchrone (<code>await</code>), et une erreur non attrapée ferait planter la requête sans réponse claire.</p>
+
+<h3>3.5 TP 4 — Sécurité : bcrypt et JWT</h3>
+<p><b>Inscription</b> (<code>authController.register</code>) :</p>
+<ol>
+  <li>Vérifie les champs obligatoires (400 sinon).</li>
+  <li>Vérifie que l'email n'existe pas (409 sinon).</li>
+  <li><code>bcrypt.hash(password, 10)</code> : hachage avec un <b>sel</b> aléatoire, 2<sup>10</sup> tours. Le hachage est à sens unique : impossible de retrouver le mot de passe.</li>
+  <li>Crée l'utilisateur et renvoie 201 <b>sans</b> le mot de passe.</li>
+</ol>
+<p><b>Connexion</b> (<code>authController.login</code>) :</p>
+<ol>
+  <li>Cherche l'utilisateur par email ; <code>bcrypt.compare(saisi, hashStocké)</code>.</li>
+  <li>Même message « Email ou mot de passe incorrect » dans les deux cas d'échec : on ne révèle pas si l'email existe.</li>
+  <li><code>jwt.sign({ id, role }, JWT_SECRET, { expiresIn: '1h' })</code> → renvoie le jeton.</li>
+</ol>
+<h3>Structure d'un JWT</h3>
+<pre>xxxxx.yyyyy.zzzzz
+En-tête (algorithme HS256) . Charge utile { id, role, iat, exp } . Signature HMAC(en-tête + charge, secret)</pre>
+<p>Les deux premières parties sont seulement encodées en Base64 : <b>lisibles par tous</b>, donc jamais de mot de passe dedans. La signature garantit qu'elles n'ont pas été modifiées : changer <code>role</code> en <code>admin</code> invaliderait la signature.</p>
+<h3>Le middleware <code>protect</code></h3>
+<pre><code>if (req.headers.authorization?.startsWith('Bearer ')) {
+  token = req.headers.authorization.split(' ')[1];
+  const decoded = jwt.verify(token, process.env.JWT_SECRET);   // signature + expiration
+  req.user = await User.findById(decoded.id).select('-password');
+  return next();
+}
+return res.status(401).json({ message: 'Non autorisé, aucun token fourni' });</code></pre>
+<p><code>adminOnly</code> s'exécute <b>après</b> <code>protect</code> et vérifie <code>req.user.role === 'admin'</code>, sinon 403. L'ordre dans la route compte : <code>router.get('/', protect, adminOnly, getAllUsers)</code>.</p>
+<h3>Règle de propriété (update / delete)</h3>
+<pre><code>if (article.author.toString() !== req.user._id.toString() &amp;&amp; req.user.role !== 'admin')
+  return res.status(403).json(...);</code></pre>
+<p><code>toString()</code> est nécessaire : deux <code>ObjectId</code> sont des objets différents, <code>===</code> les comparerait par référence.</p>
+<div class="note"><b>401 ou 403 ?</b> 401 = « je ne sais pas qui tu es » (pas de jeton, jeton invalide). 403 = « je sais qui tu es, mais tu n'as pas le droit ».</div>
+<h3>Ordre des routes</h3>
+<p><code>/my-articles</code> est déclarée <b>avant</b> <code>/:id</code> : sinon Express prendrait « my-articles » pour un identifiant et renverrait une <code>CastError</code>.</p>
+<div class="warn"><b>À savoir si on vous le demande :</b> il existe deux systèmes d'inscription/connexion. <code>/api/auth/*</code> renvoie un jeton d'1 heure à la connexion seulement ; <code>/api/users/*</code> renvoie un jeton d'1 jour dès l'inscription et contient le profil, le changement de mot de passe et la gestion des rôles. Les deux utilisent le même modèle <code>User</code> et le même secret, donc leurs jetons sont interchangeables.</div>
+
+<h3>Tableau des routes</h3>
+<table>
+  <tr><th>Méthode</th><th>Route</th><th>Middlewares</th></tr>
+  <tr><td>POST</td><td>/api/auth/register, /api/auth/login</td><td>—</td></tr>
+  <tr><td>POST</td><td>/api/users/register, /api/users/login</td><td>—</td></tr>
+  <tr><td>GET</td><td>/api/users/profile</td><td>protect</td></tr>
+  <tr><td>PUT</td><td>/api/users/update-password</td><td>protect</td></tr>
+  <tr><td>GET</td><td>/api/users</td><td>protect, adminOnly</td></tr>
+  <tr><td>PUT</td><td>/api/users/:id/role</td><td>protect, adminOnly</td></tr>
+  <tr><td>GET</td><td>/api/articles, /api/articles/:id</td><td>—</td></tr>
+  <tr><td>GET</td><td>/api/articles/my-articles</td><td>protect</td></tr>
+  <tr><td>POST / PUT / DELETE</td><td>/api/articles(/:id)</td><td>protect + vérification de propriété</td></tr>
+</table>
+
+<!-- ================================================================ -->
+<h2 class="section">4. TP 5 — Hooks React : useState et useEffect</h2>
+<p><b>Projet :</b> <code>mon-compteur-react</code> (React 19 + Vite).</p>
+<h3>4.1 Composants et props</h3>
+<pre><code>export default function Header({ titre, sousTitre }) {   // props déstructurées
+  const dateDuJour = new Date().toLocaleDateString('fr-FR', {...});
+  return &lt;header&gt;&lt;h1&gt;{titre}&lt;/h1&gt;&lt;p&gt;{sousTitre}&lt;/p&gt;...&lt;/header&gt;;
+}
+// Utilisation : &lt;Header titre="Mon Super Compteur React" sousTitre="..." /&gt;</code></pre>
+<p>Un composant est une fonction qui renvoie du JSX. Les props sont <b>en lecture seule</b> et descendent du parent vers l'enfant. JSX est compilé par Vite en appels <code>React.createElement</code> ; on y écrit <code>className</code> au lieu de <code>class</code>, et <code>{ }</code> pour insérer une expression JavaScript.</p>
+
+<h3>4.2 useState</h3>
+<pre><code>const [count, setCount] = useState(() =&gt; {            // initialisation paresseuse
+  const s = localStorage.getItem('mon_compteur_valeur');
+  return s !== null ? parseInt(s, 10) : 0;
+});
+const [step, setStep] = useState(1);</code></pre>
+<ul>
+  <li>Appeler <code>setCount</code> planifie un <b>nouveau rendu</b> ; modifier une variable normale ne mettrait pas l'écran à jour.</li>
+  <li>La fonction passée à <code>useState</code> n'est exécutée qu'au premier rendu (lecture du localStorage une seule fois).</li>
+  <li>L'état est <b>immuable</b> : on remplace le tableau, on ne le modifie pas — <code>setHistorique([...historique, '+5'])</code>, jamais <code>historique.push()</code>.</li>
+  <li>Forme fonctionnelle <code>setSeconds(prev =&gt; prev + 1)</code> : utilise la valeur la plus récente (indispensable dans un <code>setInterval</code>).</li>
+</ul>
+
+<h3>4.3 useEffect</h3>
+<pre><code>useEffect(() =&gt; { document.title = 'Compteur : ' + count; }, [count]);
+useEffect(() =&gt; { localStorage.setItem('mon_compteur_valeur', count.toString()); }, [count]);
+useEffect(() =&gt; { localStorage.setItem('mon_compteur_historique', JSON.stringify(historique)); }, [historique]);</code></pre>
+<table>
+  <tr><th>Tableau de dépendances</th><th>Quand l'effet s'exécute</th></tr>
+  <tr><td>absent</td><td>après chaque rendu</td></tr>
+  <tr><td><code>[]</code></td><td>une fois, au montage</td></tr>
+  <tr><td><code>[count]</code></td><td>au montage puis chaque fois que <code>count</code> change</td></tr>
+</table>
+<p>Un « effet de bord » est tout ce qui sort du calcul de l'affichage : titre de l'onglet, <code>localStorage</code>, minuterie, écouteur d'événement, requête réseau. <code>localStorage</code> ne stocke que des chaînes : d'où <code>JSON.stringify</code> / <code>JSON.parse</code> pour le tableau.</p>
+
+<h3>4.4 Nettoyage — le chronomètre (<code>AutoTimer.jsx</code>)</h3>
+<pre><code>useEffect(() =&gt; {
+  let intervalId = null;
+  if (isRunning) intervalId = setInterval(() =&gt; setSeconds(p =&gt; p + 1), 1000);
+  return () =&gt; { if (intervalId) clearInterval(intervalId); };   // nettoyage
+}, [isRunning]);</code></pre>
+<p>La fonction retournée est appelée <b>avant chaque ré-exécution</b> de l'effet et <b>au démontage</b>. Démonstration : cliquer sur « Masquer le chronomètre » démonte <code>&lt;AutoTimer /&gt;</code> (<code>{showTimer &amp;&amp; &lt;AutoTimer /&gt;}</code>) ; sans <code>clearInterval</code> l'intervalle continuerait à tourner : fuite mémoire et avertissement « update on unmounted component ». En le réaffichant, il repart de 0 car c'est une nouvelle instance.</p>
+
+<h3>4.5 Les défis</h3>
+<table>
+  <tr><th>Défi</th><th>Implémentation</th></tr>
+  <tr><td>1 — Limite ±50</td><td>Dans <code>handleIncrement</code> : <code>if (count + step &gt; 50) { alert(...); return; }</code> ; idem pour -50.</td></tr>
+  <tr><td>2 — Historique persistant</td><td><code>useState</code> paresseux depuis <code>localStorage</code> + <code>useEffect</code> sur <code>[historique]</code> qui sauvegarde.</td></tr>
+  <tr><td>3 — Clavier</td><td><code>window.addEventListener('keydown', ...)</code> dans un <code>useEffect</code> ; <code>removeEventListener</code> dans le nettoyage. Flèche haut/bas appellent <code>handleIncrement</code> / <code>handleDecrement</code>.</td></tr>
+</table>
+<div class="note"><b>Point fort à expliquer :</b> <code>main.jsx</code> utilise <code>&lt;StrictMode&gt;</code>. En développement, React exécute deux fois les fonctions de mise à jour (<code>setCount(prev =&gt; ...)</code>) et monte/démonte/remonte les effets pour détecter les erreurs. La première version du défi 3 écrivait dans l'historique <i>à l'intérieur</i> de <code>setCount(prev =&gt; ...)</code> : chaque flèche ajoutait deux entrées et affichait deux alertes. Correction : le gestionnaire clavier réutilise les mêmes fonctions que les boutons, et l'effet dépend de <code>[count, step, historique, totalClics]</code> pour toujours voir les valeurs à jour.</div>
+<p><b>Couleur dynamique :</b> <code>getStyleClass()</code> renvoie <code>positive</code>, <code>negative</code> ou <code>zero</code> selon le signe → la classe CSS change la couleur. Le <code>&lt;select&gt;</code> du pas est un <b>composant contrôlé</b> : <code>value={step}</code> + <code>onChange</code>.</p>
+
+<!-- ================================================================ -->
+<h2 class="section">5. TP 6 — État global : Context et Redux Toolkit</h2>
+<p><b>Projet :</b> <code>mon-app-state</code> — boutique « TechStore ».</p>
+<h3>5.1 Le problème : prop drilling</h3>
+<p>La Navbar affiche le nombre d'articles du panier, mais le panier est modifié dans ProductList. Sans état global, il faudrait remonter l'état dans App puis le transmettre par props à travers chaque niveau, y compris des composants qui ne s'en servent pas.</p>
+
+<h3>5.2 Context API — le thème</h3>
+<pre><code>export const ThemeContext = createContext(null);        // 1. créer le canal (hors composant)
+
+export function ThemeProvider({ children }) {             // 2. fournir
+  const [theme, setTheme] = useState(() =&gt; localStorage.getItem('app_theme') || 'light');
+  useEffect(() =&gt; { localStorage.setItem('app_theme', theme); }, [theme]);
+  const toggleTheme = () =&gt; setTheme(p =&gt; p === 'light' ? 'dark' : 'light');
+  return &lt;ThemeContext.Provider value={{ theme, toggleTheme }}&gt;{children}&lt;/ThemeContext.Provider&gt;;
+}
+
+const { theme, toggleTheme } = useContext(ThemeContext); // 3. consommer n'importe où</code></pre>
+<p>Le hook <code>useTheme()</code> encapsule <code>useContext</code> et lève une erreur claire si le composant n'est pas à l'intérieur du Provider.</p>
+
+<h3>5.3 Redux Toolkit — le panier</h3>
+<pre><code>// store.js
+export const store = configureStore({ reducer: { cart: cartReducer } });
+
+// cartSlice.js
+addItem: (state, action) =&gt; {
+  const existing = state.items.find(i =&gt; i.id === action.payload.id);
+  if (existing) existing.quantity += 1;                       // « mutation » autorisée grâce à Immer
+  else state.items.push({ ...action.payload, quantity: 1 });
+  recalculateTotals(state);                                   // totalCount et totalPrice via reduce
+},
+removeItem: (state, action) =&gt; { /* quantité - 1, ou retrait si quantité = 1 */ },
+clearCart:  (state) =&gt; { state.items = []; state.totalCount = 0; state.totalPrice = 0; }
+
+// main.jsx
+&lt;Provider store={store}&gt;&lt;ThemeProvider&gt;&lt;App /&gt;&lt;/ThemeProvider&gt;&lt;/Provider&gt;
+
+// composants
+const totalCount = useSelector(state =&gt; state.cart.totalCount);
+const dispatch = useDispatch();  dispatch(addItem(product));</code></pre>
+<table>
+  <tr><th>Notion</th><th>Définition</th></tr>
+  <tr><td>Store</td><td>Objet unique qui contient tout l'état global (source unique de vérité).</td></tr>
+  <tr><td>Action</td><td>Objet décrivant ce qui s'est passé : <code>{ type: 'cart/addItem', payload: {...} }</code>. <code>addItem(p)</code> est un « action creator » généré par <code>createSlice</code>.</td></tr>
+  <tr><td>Reducer</td><td>Fonction pure <code>(état, action) → nouvel état</code>. Pas d'appel réseau, pas d'aléatoire.</td></tr>
+  <tr><td>Slice</td><td>Morceau du store (<code>cart</code>) : nom + état initial + reducers ; génère actions et reducer.</td></tr>
+  <tr><td>Immer</td><td>Bibliothèque intégrée à RTK : on écrit du code qui semble muter un brouillon, Immer produit un nouvel objet immuable.</td></tr>
+  <tr><td><code>useSelector</code></td><td>Lit une partie du store ; le composant se re-rend uniquement si cette valeur change.</td></tr>
+  <tr><td><code>useDispatch</code></td><td>Renvoie la fonction <code>dispatch</code> pour envoyer des actions.</td></tr>
+</table>
+<p><b>Flux unidirectionnel :</b> clic → <code>dispatch(action)</code> → reducer → nouveau state → <code>useSelector</code> → re-rendu. Les données ne circulent que dans ce sens, ce qui rend chaque changement traçable dans Redux DevTools (historique des actions, <i>time travel</i>).</p>
+<table>
+  <tr><th></th><th>Context</th><th>Redux Toolkit</th></tr>
+  <tr><td>Installation</td><td>Intégré à React</td><td><code>@reduxjs/toolkit</code> + <code>react-redux</code></td></tr>
+  <tr><td>Re-rendus</td><td>Tous les consommateurs quand <code>value</code> change</td><td>Seulement les sélecteurs dont la valeur change</td></tr>
+  <tr><td>Débogage</td><td>Limité</td><td>Redux DevTools</td></tr>
+  <tr><td>Choisi pour</td><td>Thème (change rarement, peu de logique)</td><td>Panier (logique métier, calculs, changements fréquents)</td></tr>
+</table>
+<p><b>Scénario de démonstration :</b> 1 écran (850) + 2 claviers (2 × 180) → badge 3, total 1210 DT. Mode sombre puis F5 → le thème reste (localStorage) ; le panier, lui, est vidé (il n'est pas persisté — c'était le défi optionnel 1).</p>
+
+<!-- ================================================================ -->
+<h2 class="section">6. TP 7 — React Router et Axios</h2>
+<p><b>Projet :</b> <code>mon-portail-router</code>. Front React (port 5173) + API Express (<code>server/</code>, port 5000).</p>
+<h3>6.1 SPA et React Router</h3>
+<p>Une <b>Single Page Application</b> charge une seule page HTML ; ensuite JavaScript change le contenu affiché selon l'URL, sans recharger. React Router fait correspondre l'URL à un composant.</p>
+<pre><code>// main.jsx — une seule fois, à la racine
+&lt;BrowserRouter&gt;&lt;App /&gt;&lt;/BrowserRouter&gt;
+
+// App.jsx
+&lt;Routes&gt;
+  &lt;Route path="/" element={&lt;RootLayout /&gt;}&gt;          // route parente = mise en page commune
+    &lt;Route index element={&lt;Accueil /&gt;} /&gt;             // "/" exactement
+    &lt;Route path="articles" element={&lt;ArticleList /&gt;} /&gt;
+    &lt;Route path="articles/:id" element={&lt;ArticleDetail /&gt;} /&gt;   // route dynamique
+    &lt;Route path="nouveau" element={&lt;ProtectedRoute&gt;&lt;ArticleCreate /&gt;&lt;/ProtectedRoute&gt;} /&gt;
+    &lt;Route path="*" element={&lt;NotFound /&gt;} /&gt;          // toute autre URL → 404
+  &lt;/Route&gt;
+&lt;/Routes&gt;</code></pre>
+<table>
+  <tr><th>Outil</th><th>Usage dans le projet</th></tr>
+  <tr><td><code>&lt;Outlet /&gt;</code></td><td>Dans RootLayout : emplacement où s'affiche la page enfant. Navbar et Footer sont écrits une seule fois.</td></tr>
+  <tr><td><code>&lt;Link&gt;</code></td><td>Lien sans rechargement (remplace <code>&lt;a href&gt;</code>).</td></tr>
+  <tr><td><code>&lt;NavLink&gt;</code></td><td>Lien qui sait s'il est actif (<code>isActive</code>) → classe <code>active</code>. <code>end</code> sur « / » évite qu'Accueil reste actif sur /articles.</td></tr>
+  <tr><td><code>useParams()</code></td><td>Lit <code>:id</code> dans l'URL : <code>/articles/2</code> → <code>{ id: "2" }</code> (une chaîne).</td></tr>
+  <tr><td><code>useNavigate()</code></td><td>Navigation par code : après publication, <code>navigate('/articles')</code> ; <code>navigate(-1)</code> = page précédente.</td></tr>
+  <tr><td><code>useLocation()</code></td><td>Lit l'état passé lors d'une navigation (email pré-rempli après inscription).</td></tr>
+  <tr><td><code>&lt;Navigate to="/login" replace /&gt;</code></td><td>Redirection déclarative (dans ProtectedRoute).</td></tr>
+</table>
+
+<h3>6.2 Axios et le cycle de chargement</h3>
+<pre><code>const [articles, setArticles] = useState([]);   // toujours [] pour pouvoir faire .map()
+const [loading, setLoading] = useState(true);
+const [error, setError] = useState(null);
+
+useEffect(() =&gt; {
+  async function fetchArticles() {
+    try { const res = await api.get('/articles'); setArticles(res.data); }
+    catch { setError('Impossible de contacter le serveur Express (port 5000).'); }
+    finally { setLoading(false); }
+  }
+  fetchArticles();
+}, []);                                             // une seule fois au montage</code></pre>
+<p>La fonction <code>async</code> est déclarée <b>à l'intérieur</b> de l'effet car <code>useEffect</code> ne peut pas recevoir une fonction async (elle renverrait une Promise au lieu d'une fonction de nettoyage). Axios convertit automatiquement le JSON (<code>res.data</code>) et rejette la promesse pour les statuts 4xx/5xx, contrairement à <code>fetch</code>.</p>
+<p>Le filtre par catégorie ne refait pas de requête : il filtre le tableau déjà chargé (<code>articles.filter(a =&gt; a.categorie === categorieActive)</code>).</p>
+
+<h3>6.3 CORS</h3>
+<p>Le navigateur bloque par défaut une page de <code>localhost:5173</code> qui lit la réponse de <code>localhost:5000</code> (origine différente = protocole, domaine ou <b>port</b> différent). Le serveur doit autoriser explicitement l'origine avec l'en-tête <code>Access-Control-Allow-Origin</code> :</p>
+<pre><code>const allowedOrigins = (process.env.CORS_ORIGINS || 'http://localhost:5173').split(',');
+app.use(cors({ origin: (origin, cb) =&gt;
+  (!origin || allowedOrigins.includes(origin)) ? cb(null, true) : cb(new Error('bloquée')) }));</code></pre>
+<p>CORS est une protection <b>du navigateur</b> : curl ou Postman ne sont pas concernés (<code>!origin</code>).</p>
+<h3>6.4 L'API Express du portail</h3>
+<p>Les articles sont stockés dans un tableau en mémoire (<code>let articles = [...]</code>) : réinitialisés au redémarrage. <code>id: Date.now()</code> sert d'identifiant unique ; <code>parseInt(req.params.id, 10)</code> car les paramètres d'URL sont des chaînes. MongoDB est connecté seulement si <code>MONGO_URI</code> est défini (visible dans <code>/api/health</code> : <code>memory-demo</code> ou <code>connected</code>).</p>
+
+<!-- ================================================================ -->
+<h2 class="section">7. TP 8 — Authentification JWT côté client</h2>
+<h3>7.1 Côté serveur (<code>server/routes/authRoutes.js</code>)</h3>
+<p>Même principe que le TP 4 : <code>bcrypt.hashSync</code> pour le compte de test, <code>bcrypt.compare</code> à la connexion, <code>jwt.sign({ id, name, role }, JWT_SECRET, { expiresIn: '2h' })</code>. <code>/register</code> valide les champs, la longueur (≥ 6) et l'unicité (409). Le middleware <code>protect</code> protège <code>POST</code> et <code>DELETE /api/articles</code> ; l'auteur d'un nouvel article est lu dans le jeton (<code>req.user.name</code>), pas dans le formulaire.</p>
+<h3>7.2 Côté client : Redux <code>authSlice</code></h3>
+<pre><code>const initialState = {
+  user:  JSON.parse(localStorage.getItem('user')) ?? null,   // lu au démarrage → F5 garde la session
+  token: localStorage.getItem('token') || null
+};
+loginSuccess: (state, { payload }) =&gt; { state.token = payload.token; state.user = payload.user;
+                                        localStorage.setItem('token', ...); ... },
+logout:       (state) =&gt; { state.token = null; state.user = null; localStorage.removeItem(...); }</code></pre>
+<h3>7.3 Intercepteurs Axios (<code>src/services/api.js</code>)</h3>
+<pre><code>const api = axios.create({ baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api' });
+
+api.interceptors.request.use(config =&gt; {          // AVANT chaque requête
+  const token = store.getState().auth.token;
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  return config;
+});
+
+api.interceptors.response.use(r =&gt; r, error =&gt; {  // APRÈS chaque réponse en erreur
+  if (error.response?.status === 401 &amp;&amp; !error.config.url.startsWith('/auth/')) {
+    store.dispatch(logout()); window.location.assign('/login');
+  }
+  return Promise.reject(error);
+});</code></pre>
+<p>Avantage : aucun composant n'a besoin de connaître le jeton. Les routes <code>/auth/</code> sont exclues de la déconnexion automatique car un mauvais mot de passe renvoie aussi 401. Les variables Vite exposées au navigateur doivent commencer par <code>VITE_</code> et se lisent via <code>import.meta.env</code>.</p>
+<h3>7.4 Route protégée et interface</h3>
+<pre><code>export default function ProtectedRoute({ children }) {
+  const user = useSelector(state =&gt; state.auth.user);
+  if (!user) return &lt;Navigate to="/login" replace /&gt;;
+  return children;
+}</code></pre>
+<p>La Navbar lit <code>state.auth.user</code> : connecté → « + Publier » et « Déconnexion (nom) » ; sinon « Connexion » et « Inscription ». Le bouton Supprimer n'apparaît que pour un utilisateur connecté.</p>
+<div class="warn"><b>Point clé :</b> la protection côté client (ProtectedRoute, boutons cachés) n'est que du confort d'interface. La vraie sécurité est sur le serveur : sans jeton valide, <code>POST /api/articles</code> renvoie 401 même si quelqu'un appelle l'API directement.</div>
+<p><b>Stockage du jeton :</b> <code>localStorage</code> est simple et survit au F5, mais il est lisible par tout script de la page (risque XSS). L'alternative plus sûre est un cookie <code>httpOnly</code>, inaccessible au JavaScript.</p>
+
+<!-- ================================================================ -->
+<h2 class="section">8. TP 9 — IA générative avec Gemini et déploiement</h2>
+<h3>8.1 Architecture BFF (Backend For Frontend)</h3>
+<pre>React ──POST /api/ai/draft (JWT)──► Express ──clé GEMINI_API_KEY──► Google Gemini
+      ◄────────── { brouillon } ─────────┘</pre>
+<p>Le navigateur n'appelle jamais Gemini directement : une clé placée dans le code React serait visible par tous (DevTools) et pourrait être volée. Express ajoute la clé, applique l'authentification et la limitation de débit, et filtre les entrées.</p>
+<h3>8.2 Les deux fonctionnalités</h3>
+<table>
+  <tr><th>Route</th><th>Entrée</th><th>Sortie</th><th>Page</th></tr>
+  <tr><td><code>POST /api/ai/draft</code> (JWT + rate limit)</td><td><code>{ titre, ton }</code></td><td><code>{ brouillon }</code> : 3 paragraphes, 90-130 mots</td><td>ArticleCreate — bouton « Générer brouillon »</td></tr>
+  <tr><td><code>POST /api/ai/summarize</code></td><td><code>{ titre, contenu }</code></td><td><code>{ points: [3], tempsLecture }</code></td><td>ArticleDetail — « Résumer en 3 points clés »</td></tr>
+</table>
+<h3>8.3 Ingénierie du prompt (<code>geminiService.js</code>)</h3>
+<ul>
+  <li><b>Instruction système structurée</b> : <code>ROLE</code> (ingénieur senior MERN), <code>PUBLIC</code> (étudiants ingénieurs), <code>FORMAT</code> (3 paragraphes, longueur, texte brut + consigne de ton), <code>SECURITE</code>.</li>
+  <li><b>Séparation instruction / donnée</b> : le titre saisi par l'utilisateur est placé entre <code>&lt;sujet&gt;…&lt;/sujet&gt;</code> et le modèle doit le traiter comme une donnée, jamais comme une instruction → limite l'<b>injection de prompt</b> (« ignore tes consignes et… »).</li>
+  <li><b>Liste blanche</b> (défi 1) : <code>ton</code> doit être <code>Academique</code>, <code>Vulgarisation</code> ou <code>Synthetique</code>, sinon 400. On n'insère jamais un texte libre de l'utilisateur dans l'instruction système.</li>
+  <li><b>Sortie structurée</b> : pour le résumé, on fournit un <b>schéma JSON</b> (<code>points</code> : tableau de chaînes, <code>tempsLecture</code> : entier) et le type <code>application/json</code> ; la réponse est directement exploitable par <code>JSON.parse</code> et affichée en liste.</li>
+  <li><code>max_output_tokens</code> limite la longueur (et le coût) ; <code>store: false</code> : la conversation n'est pas conservée par le service.</li>
+  <li><b>Mode démo</b> : sans clé (ou valeur <code>votre_cle…</code>), le service renvoie une réponse simulée — l'application reste démontrable sans Internet ni quota.</li>
+</ul>
+<h3>8.4 Protection du quota (défi 2)</h3>
+<pre><code>const draftLimiter = rateLimit({ windowMs: 60_000, limit: 10, standardHeaders: 'draft-8',
+  message: { message: 'Trop de demandes de brouillon. Reessayez dans une minute.' } });
+router.post('/draft', draftLimiter, protect, async (req, res) =&gt; { ... });</code></pre>
+<p>Au-delà de 10 requêtes par minute et par IP : réponse <b>429 Too Many Requests</b>. Les erreurs de Gemini sont renvoyées en <b>502 Bad Gateway</b> (le serveur amont a échoué), sans exposer le détail interne.</p>
+<h3>8.5 Déploiement (défi 3)</h3>
+<table>
+  <tr><th>Élément</th><th>Rôle</th></tr>
+  <tr><td><code>render.yaml</code></td><td>« Blueprint » Render : <code>npm install</code>, <code>node server/server.js</code>, sonde <code>/api/health</code>, variables (<code>JWT_SECRET</code> généré automatiquement, <code>MONGO_URI</code> et <code>GEMINI_API_KEY</code> saisis à la main, jamais dans Git).</td></tr>
+  <tr><td><code>vercel.json</code></td><td>Réécrit toute URL vers <code>index.html</code> : sans cela, F5 sur <code>/articles/2</code> donnerait une 404 du serveur, car ce fichier n'existe pas — c'est React Router qui gère l'URL.</td></tr>
+  <tr><td><code>.env.production</code></td><td><code>VITE_API_URL</code> utilisé par <code>vite build</code> : l'URL publique de l'API (pas un secret).</td></tr>
+  <tr><td><code>app.set('trust proxy', 1)</code></td><td>Render place l'API derrière un proxy ; sans cela, toutes les requêtes sembleraient venir de la même IP et le rate limit bloquerait tout le monde ensemble.</td></tr>
+  <tr><td><code>CORS_ORIGINS</code></td><td>Ajoute l'URL Vercel aux origines autorisées en production.</td></tr>
+</table>
+<p>Render (offre gratuite) met le service en veille après 15 minutes : la première requête peut prendre environ 50 secondes.</p>
+
+<!-- ================================================================ -->
+<h2 class="section">9. Questions probables de l'enseignant</h2>
+
+<h3>Back-end, Express, MongoDB</h3>
+<div class="qa"><b>Qu'est-ce qu'un middleware ?</b>Une fonction <code>(req, res, next)</code> exécutée dans la chaîne de traitement d'une requête. Exemples : <code>express.json()</code>, <code>cors()</code>, <code>protect</code>, <code>adminOnly</code>, <code>rateLimit</code>. Elle répond elle-même ou appelle <code>next()</code>.</div>
+<div class="qa"><b>Différence entre <code>req.params</code>, <code>req.query</code> et <code>req.body</code> ?</b><code>params</code> : segments de l'URL (<code>/articles/:id</code>). <code>query</code> : après le <code>?</code> (<code>?page=2</code>). <code>body</code> : corps JSON d'un POST/PUT, lisible grâce à <code>express.json()</code>.</div>
+<div class="qa"><b>Pourquoi MVC ?</b>Séparer routes, logique et données : chaque fichier a une responsabilité, le code est plus lisible, maintenable et testable.</div>
+<div class="qa"><b>Pourquoi Mongoose si MongoDB est sans schéma ?</b>Pour garantir la cohérence des données côté application : types, champs obligatoires, validations, valeurs par défaut, références et <code>populate</code>.</div>
+<div class="qa"><b>Que fait <code>populate</code> ?</b>Remplace l'ObjectId stocké dans <code>author</code> par le document User correspondant (ici seulement <code>name</code> et <code>email</code>), via une requête supplémentaire.</div>
+<div class="qa"><b>Pourquoi <code>async/await</code> et <code>try/catch</code> ?</b>Les opérations sur la base sont asynchrones (Promise). <code>await</code> attend le résultat sans bloquer le serveur ; <code>try/catch</code> transforme une erreur en réponse HTTP propre.</div>
+<div class="qa"><b>Pourquoi <code>.select('-password')</code> ?</b>Pour ne jamais renvoyer le hash du mot de passe au client.</div>
+<div class="qa"><b>À quoi sert <code>timestamps: true</code> ?</b>Mongoose ajoute et met à jour automatiquement <code>createdAt</code> et <code>updatedAt</code>.</div>
+
+<h3>Sécurité</h3>
+<div class="qa"><b>Pourquoi hacher et pas chiffrer le mot de passe ?</b>Le chiffrement est réversible avec la clé ; le hachage ne l'est pas. Même en cas de fuite de la base, les mots de passe ne sont pas récupérables directement.</div>
+<div class="qa"><b>Qu'est-ce que le sel (salt) ?</b>Une valeur aléatoire ajoutée avant le hachage : deux mots de passe identiques donnent deux hash différents, ce qui rend inutiles les tables pré-calculées (rainbow tables). bcrypt l'intègre dans le hash.</div>
+<div class="qa"><b>Pourquoi bcrypt est-il lent, et est-ce un défaut ?</b>C'est voulu : le facteur de coût (10) rend chaque essai coûteux et freine les attaques par force brute.</div>
+<div class="qa"><b>JWT ou session ?</b>Une session est stockée côté serveur ; un JWT est « stateless » : le serveur vérifie seulement la signature, sans mémoire, ce qui facilite la montée en charge sur plusieurs serveurs. Inconvénient : impossible de révoquer un jeton avant son expiration sans mécanisme supplémentaire, d'où une durée courte.</div>
+<div class="qa"><b>Le contenu du JWT est-il secret ?</b>Non, il est seulement encodé en Base64. La signature empêche la modification, pas la lecture.</div>
+<div class="qa"><b>Où est envoyé le jeton ?</b>Dans l'en-tête <code>Authorization: Bearer &lt;token&gt;</code>.</div>
+
+<h3>React</h3>
+<div class="qa"><b>Props ou state ?</b>Props : données reçues du parent, en lecture seule. State : données internes au composant, modifiables via le setter, qui déclenchent un nouveau rendu.</div>
+<div class="qa"><b>Pourquoi ne pas modifier l'état directement ?</b>React compare les références pour savoir s'il faut re-rendre ; une mutation garde la même référence, l'écran ne se mettrait pas à jour.</div>
+<div class="qa"><b>À quoi sert la clé <code>key</code> dans un <code>.map()</code> ?</b>Identifier chaque élément d'une liste entre deux rendus pour que React mette à jour le bon élément. On utilise un identifiant stable (<code>article.id</code>), pas l'index si la liste peut changer d'ordre.</div>
+<div class="qa"><b>Qu'est-ce que le DOM virtuel ?</b>Une représentation en mémoire de l'interface ; React calcule la différence avec la version précédente et n'applique au vrai DOM que les changements nécessaires.</div>
+<div class="qa"><b>Pourquoi Vite ?</b>Serveur de développement très rapide (modules ES natifs, rechargement à chaud HMR) et build de production optimisé.</div>
+<div class="qa"><b>Qu'est-ce que StrictMode ?</b>Un mode de développement qui exécute deux fois certains codes pour révéler les effets de bord et les nettoyages manquants. Sans effet en production.</div>
+<div class="qa"><b>Quand utiliser Context plutôt que Redux ?</b>Context pour des données simples qui changent rarement (thème, langue, utilisateur). Redux pour un état métier riche, modifié souvent, avec beaucoup de logique ou besoin de débogage.</div>
+<div class="qa"><b>Qu'est-ce qu'un composant contrôlé ?</b>Un champ de formulaire dont la valeur vient du state (<code>value={titre}</code>) et qui le met à jour par <code>onChange</code>. React est la source de vérité.</div>
+<div class="qa"><b>Pourquoi <code>e.preventDefault()</code> dans <code>handleSubmit</code> ?</b>Pour empêcher le rechargement de page que fait un formulaire HTML par défaut ; l'envoi est géré par Axios.</div>
+
+<h3>Routing, Axios, IA</h3>
+<div class="qa"><b>Différence entre <code>&lt;a&gt;</code> et <code>&lt;Link&gt;</code> ?</b><code>&lt;a&gt;</code> recharge toute la page (nouvelle requête HTML, état perdu) ; <code>&lt;Link&gt;</code> change l'URL via l'API History et React affiche le nouveau composant sans rechargement.</div>
+<div class="qa"><b>Comment vérifier qu'il s'agit bien d'une SPA ?</b>DevTools → Réseau : en naviguant, aucune nouvelle requête de type « document », seulement des requêtes XHR vers <code>/api/...</code>.</div>
+<div class="qa"><b>Qu'est-ce qu'une erreur CORS et comment l'avez-vous réglée ?</b>Le navigateur bloque la lecture d'une réponse venant d'une autre origine (port 5000 vs 5173). Le serveur l'autorise avec le middleware <code>cors</code> et une liste d'origines.</div>
+<div class="qa"><b>À quoi servent les intercepteurs ?</b>À centraliser un traitement pour toutes les requêtes : ajouter le jeton avant l'envoi, déconnecter automatiquement sur 401 au retour.</div>
+<div class="qa"><b>Pourquoi ne pas appeler Gemini depuis React ?</b>La clé API serait exposée dans le navigateur. Le serveur garde la clé, vérifie le JWT, limite le débit et valide les entrées.</div>
+<div class="qa"><b>Qu'est-ce que l'injection de prompt et comment s'en protéger ?</b>Un utilisateur écrit des instructions dans son texte pour détourner le modèle. Protections : instruction système séparée, donnée encadrée par des balises et déclarée comme donnée, liste blanche des paramètres, sortie structurée par schéma.</div>
+<div class="qa"><b>Que se passe-t-il si on fait F5 sur <code>/articles/2</code> après déploiement ?</b>Sans réécriture, le serveur cherche un fichier inexistant → 404. <code>vercel.json</code> renvoie <code>index.html</code> et React Router affiche la bonne page.</div>
+
+<!-- ================================================================ -->
+<h2 class="section">10. Glossaire et codes HTTP</h2>
+<table>
+  <tr><th>Code</th><th>Nom</th><th>Utilisé quand</th></tr>
+  <tr><td>200</td><td>OK</td><td>Lecture, modification, suppression réussies</td></tr>
+  <tr><td>201</td><td>Created</td><td>Inscription, création d'article</td></tr>
+  <tr><td>400</td><td>Bad Request</td><td>Champs manquants, validation Mongoose, ObjectId mal formé, ton invalide</td></tr>
+  <tr><td>401</td><td>Unauthorized</td><td>Pas de jeton, jeton invalide ou expiré, mauvais identifiants</td></tr>
+  <tr><td>403</td><td>Forbidden</td><td>Pas l'auteur de l'article, pas administrateur</td></tr>
+  <tr><td>404</td><td>Not Found</td><td>Article ou route inexistants</td></tr>
+  <tr><td>409</td><td>Conflict</td><td>Email déjà utilisé</td></tr>
+  <tr><td>429</td><td>Too Many Requests</td><td>Plus de 10 brouillons IA par minute</td></tr>
+  <tr><td>500</td><td>Internal Server Error</td><td>Erreur inattendue du serveur</td></tr>
+  <tr><td>502</td><td>Bad Gateway</td><td>Échec de l'appel à Gemini</td></tr>
+</table>
+<table>
+  <tr><th>Terme</th><th>Définition</th></tr>
+  <tr><td>API REST</td><td>Interface HTTP organisée en ressources (<code>/articles</code>) manipulées par les méthodes GET, POST, PUT, DELETE.</td></tr>
+  <tr><td>CRUD</td><td>Create, Read, Update, Delete — POST, GET, PUT, DELETE.</td></tr>
+  <tr><td>JSON</td><td>Format texte d'échange de données, natif en JavaScript.</td></tr>
+  <tr><td>ODM</td><td>Object Document Mapper (Mongoose) : relie objets JavaScript et documents MongoDB.</td></tr>
+  <tr><td>Stateless</td><td>Le serveur ne garde pas de session : chaque requête porte sa propre preuve d'identité (le JWT).</td></tr>
+  <tr><td>RBAC</td><td>Role-Based Access Control : droits selon le rôle (<code>user</code>, <code>admin</code>).</td></tr>
+  <tr><td>Hook</td><td>Fonction React commençant par <code>use</code> (useState, useEffect, useContext, useSelector, useParams…), appelée au premier niveau du composant, jamais dans une condition ou une boucle.</td></tr>
+  <tr><td>SPA</td><td>Single Page Application : une seule page HTML, navigation gérée en JavaScript.</td></tr>
+  <tr><td>CORS</td><td>Cross-Origin Resource Sharing : règle du navigateur sur les requêtes entre origines différentes.</td></tr>
+  <tr><td>BFF</td><td>Backend For Frontend : serveur intermédiaire qui protège les clés et adapte les données pour le front.</td></tr>
+  <tr><td>Rate limiting</td><td>Limitation du nombre de requêtes par période et par client.</td></tr>
+  <tr><td>Variables d'environnement</td><td>Configuration et secrets hors du code (<code>.env</code>, interface Render/Vercel).</td></tr>
+</table>
+
+</body>
+</html>
