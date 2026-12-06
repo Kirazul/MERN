@@ -523,7 +523,33 @@ clic → dispatch({ type: 'cart/addItem', payload: produit }) → reducer → no
   <tr><td>Débogage</td><td>—</td><td>Redux DevTools (historique, time travel)</td></tr>
   <tr><td>Utilisé pour</td><td>le thème</td><td>le panier</td></tr>
 </table>
-<p class="explain">Démonstration : 1 écran (850) + 2 claviers (2 × 180) → badge 3, total 1210 DT. Mode sombre + F5 : le thème reste (localStorage), le panier se vide (il n'est pas sauvegardé).</p>
+<h3>Défis de l'énoncé (réalisés)</h3>
+<pre><code>// Défi 1 (★) — panier persistant : cartSlice.js
+const initialState = { items: JSON.parse(localStorage.getItem('techstore_cart')) || [], ... };
+recalculateTotals(initialState);                                   // totaux corrects dès le F5
+// dans recalculateTotals : localStorage.setItem('techstore_cart', JSON.stringify(state.items));
+
+// Défi 2 (★★) — code promo
+applyPromoCode: (state, action) =&gt; {
+  if (action.payload.trim().toUpperCase() === 'POLY2027') { state.discountPercent = 20; state.promoError = ''; }
+  else { state.discountPercent = 0; state.promoError = 'Code promo invalide'; }
+  recalculateTotals(state);                                        // discountedPrice = totalPrice × 0,8
+}
+// Cart.jsx : champ contrôlé + bouton « Appliquer » → dispatch(applyPromoCode(code)), prix remisé en vert (.remise)
+
+// Défi 3 (★★★) — second slice uiSlice.js
+reducers: { showToast: (s, a) =&gt; { s.message = a.payload; s.visible = true; },
+            hideToast: (s) =&gt; { s.visible = false; } }
+// store.js : reducer: { cart: cartReducer, ui: uiReducer }
+// ProductList.jsx : dispatch(addItem(p)); dispatch(showToast(`${p.name} ajouté au panier`));
+// NotificationToast.jsx :
+useEffect(() =&gt; {
+  if (!visible) return;
+  const timer = setTimeout(() =&gt; dispatch(hideToast()), 3000);
+  return () =&gt; clearTimeout(timer);                                // un nouveau clic relance 3 s
+}, [visible, message, dispatch]);</code></pre>
+<p class="explain">La lecture de <code>localStorage</code> se fait une fois au chargement du module, l'écriture dans <code>recalculateTotals</code>. Le délai du toast est un effet de bord : il vit dans un <code>useEffect</code> du composant, pas dans le reducer. Le slice séparé <code>ui</code> montre qu'un store regroupe plusieurs domaines indépendants.</p>
+<p class="explain">Démonstration : 1 écran (850) + 2 claviers (2 × 180) → badge 3, total 1210 DT ; code <code>POLY2027</code> → <b>968 DT</b> en vert ; une notification verte à chaque ajout ; F5 → panier, badge et thème conservés.</p>
 
 <h3>Questions possibles</h3>
 <div class="qa"><b>Qu'est-ce qu'un reducer ?</b>Une fonction pure <code>(état, action) → nouvel état</code> : pas d'appel réseau, pas d'aléatoire, pas de modification hors de l'état.</div>
@@ -781,6 +807,22 @@ router.post('/draft', draftLimiter, protect, async (req, res) =&gt; {
   <tr><td><code>app.set('trust proxy', 1)</code></td><td>derrière le proxy de Render, pour que la limite lise la vraie IP du client</td></tr>
   <tr><td><code>CORS_ORIGINS</code></td><td>ajoute l'URL Vercel aux origines autorisées</td></tr>
 </table>
+
+<h3>Déploiement réel (défi 3)</h3>
+<table>
+  <tr><th>Partie</th><th>URL en ligne</th></tr>
+  <tr><td>Site (Vercel)</td><td>https://mon-portail-router-aziz.vercel.app</td></tr>
+  <tr><td>API (Render)</td><td>https://mon-portail-router-aziz.onrender.com/api/health</td></tr>
+</table>
+<table>
+  <tr><th>Phase</th><th>Ce qui a été fait</th></tr>
+  <tr><td>A — GitHub</td><td>branche <code>tp7-9-mon-portail-router</code> de <code>Kirazul/MERN</code>, sans <code>.env</code> ni <code>node_modules</code></td></tr>
+  <tr><td>B — Atlas M0</td><td><code>Cluster0</code>, base <code>mern_blog</code>, utilisateur <code>polytech_user</code>, accès <code>0.0.0.0/0</code> (les IP de Render changent à chaque redémarrage)</td></tr>
+  <tr><td>C — Render</td><td>Web Service Node gratuit (Frankfurt) : <code>npm install</code>, <code>node server/server.js</code>, sonde <code>/api/health</code>, variables <code>MONGO_URI</code>, <code>JWT_SECRET</code>, <code>GEMINI_MODEL</code>, <code>CORS_ORIGINS</code></td></tr>
+  <tr><td>D — Vercel</td><td>preset Vite, <code>npm run build</code> → <code>dist</code>, variable <code>VITE_API_URL</code> = adresse Render + <code>/api</code> (sans slash final)</td></tr>
+  <tr><td>Boucle CORS</td><td><code>CORS_ORIGINS=http://localhost:5173,https://mon-portail-router-aziz.vercel.app</code> dans Render</td></tr>
+</table>
+<p>L'offre gratuite de Render met l'API en veille après 15 minutes : la première requête peut prendre environ 50 secondes, donc ouvrir le site quelques minutes avant la démonstration. Atlas met aussi en pause un cluster M0 inutilisé : il se relance depuis le site Atlas (bouton <i>Resume</i>), pas par l'API.</p>
 
 <h3>Questions possibles</h3>
 <div class="qa"><b>Pourquoi ne pas appeler Gemini depuis React ?</b>La clé serait visible dans le navigateur (DevTools) et pourrait être volée. Express la garde, vérifie le JWT, limite le débit et valide les entrées.</div>

@@ -18,6 +18,15 @@ Chaque projet se trouve sur sa propre branche.
 | 6 | [`tp6-mon-app-state`](../../tree/tp6-mon-app-state) | État global : Context API et Redux Toolkit |
 | 7 – 9 | [`tp7-9-mon-portail-router`](../../tree/tp7-9-mon-portail-router) | SPA React Router + Axios, authentification JWT, IA Gemini, déploiement |
 
+## Application en ligne (TP 7-9)
+
+| Partie | URL |
+|---|---|
+| Site (Vercel) | https://mon-portail-router-aziz.vercel.app |
+| API (Render) | https://mon-portail-router-aziz.onrender.com/api/health |
+
+Compte de test : `etudiant@polytecsousse.tn` / `mern2026`.
+
 ## Guide de révision
 
 [`Guide_Revision_MERN.pdf`](Guide_Revision_MERN.pdf) explique chaque TP en détail : architecture, code commenté, commandes de lancement et questions de cours avec réponses. Source : [`_guide/guide.html`](_guide/guide.html).
