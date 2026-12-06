@@ -1,8 +1,13 @@
+// Header.jsx — En-tête de l'application (TP5).
+// Composant de présentation pur : affiche les props reçues + la date du jour.
+
 import React from 'react';
 
-// Composant fonctionnel type recevant deux props : titre et sousTitre
+// [NOTION: Props] (TP5) Header reçoit titre et sousTitre de son parent (App) ; on les déstructure directement dans les paramètres.
+// [NOTION: Props en lecture seule] (TP5) Un composant ne modifie JAMAIS ses props : seul le parent qui les fournit peut les changer.
 export default function Header({ titre, sousTitre }) {
-  // 1. Logique JavaScript pure : formatage de la date locale
+  // --- Logique JS ---
+  // Du JavaScript normal s'exécute avant le return : ici formatage de la date en français.
   const dateDuJour = new Date().toLocaleDateString('fr-FR', {
     weekday: 'long',
     year: 'numeric',
@@ -10,7 +15,8 @@ export default function Header({ titre, sousTitre }) {
     day: 'numeric'
   });
 
-  // 2. Ce que la fonction retourne au moteur React :
+  // --- Rendu ---
+  // [NOTION: JSX] (TP5) Le return décrit l'interface ; {expression} insère une valeur JavaScript dans le balisage.
   return (
     <header className="header">
       <h1>{titre}</h1>
